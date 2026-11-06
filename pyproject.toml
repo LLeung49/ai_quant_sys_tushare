@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-quant-sys-tushare"
+version = "0.1.0"
+description = "Offline-first quantitative research foundation"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[project.optional-dependencies]
+api = ["uvicorn==0.46.0"]
+data = [
+    "httpx==0.28.1",
+    "numpy>=2,<3",
+    "ta-lib>=0.6,<0.7",
+]
+mysql = [
+    "pymysql==1.2.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.0.3",
+    "ruff==0.15.12",
+    "httpx==0.28.1",
+    "numpy>=2,<3",
+    "ta-lib>=0.6,<0.7",
+]
+
+[project.scripts]
+quant-sys = "quant_sys.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "mysql_integration: opt-in local MySQL contract verification",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
