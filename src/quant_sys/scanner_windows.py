@@ -55,10 +55,16 @@ def load_scanner_window(source, security, target: date, minimum: int, maximum: i
         "close": "close_price",
         "volume": "volume",
     }
-    data = {
-        key: SimpleNamespace(values=np.array([float(getattr(bar, attr)) for bar in bars]))
-        for key, attr in fields.items()
-    }
+    try:
+        data = {
+            key: SimpleNamespace(values=np.array([float(getattr(bar, attr)) for bar in bars]))
+            for key, attr in fields.items()
+        }
+    except (ValueError, TypeError, OverflowError):
+        return None, SkippedSecurity(security.code, "invalid_history")
     if any(not np.isfinite(column.values).all() for column in data.values()):
+        return None, SkippedSecurity(security.code, "invalid_history")
+    o, h, low, c, v = (data[key].values for key in fields)
+    if np.any(v < 0) or np.any(h < np.maximum(o, c)) or np.any(low > np.minimum(o, c)):
         return None, SkippedSecurity(security.code, "invalid_history")
     return data, None

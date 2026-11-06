@@ -1,4 +1,4 @@
-> 当前入口（2026-11-07）：**B01 有限范围开发 DoD 已完成，待 Review/提交；真实全市场未验收。** 本文件按时间保留历史；最新证据见末节和 [B01 报告](reports/B01-acceptance-report.md)，早期 M0/G2/G3 阻断不是当前结论。
+> 当前入口（2026-11-07）：B01、B02 有限范围 DoD 已完成，项目基线 `6646539`；**B02 本轮交付待 Review/提交**，见 [B02 报告](reports/B02-acceptance-report.md)。下一候选 B03。历史任务待审核和 G2/G3 阻断不代表当前状态。
 
 # 实际状态与下次入口
 
@@ -663,3 +663,33 @@ B01 仍未正式交付：真实证券范围/停复牌、ETF 口径与授权、�
 限制：Python 类型/自动分层/完整业务 E2E 为 NOT_CONFIGURED；真实点时证券范围、覆盖、ETF 单位/历史和数据许可仍 NOT VERIFIED，日常入口可保守 partial。Git HEAD 仍只含宪章，源码/测试未跟踪，未执行提交后独立模式 B，未擅自批量提交或 push。
 
 下次直接继续：先读最新 B01 报告与本节，B01 不再重复开工；下一候选 B02（已确认原料卡且已有初步实现），按 numi-slice-dev 独立核验旧算法、CSV/参数和 B01 读取边界，之后 B03。代码 Review/建立项目提交基线可先进行，不触碰 .env 或自动提交 skills/工具目录。
+
+## 2026-11-07 B02 开工核验与 Spec Kit 任务审核
+
+用户在 B01 交付后回复“好，继续吧”，承接下一候选 B02。先对 103 个项目文件做凭据模式检查，排除 `.env`、本地工具及数据/构建目录，建立本地基线提交 `6646539`（chore: record project and completed B01 baseline）；未 push，Git 使用既有自动推断的本机提交身份，没有修改身份设置。该快照包含此前 B02/B03 初步实现，不代表它们已验收。初次扫描的空值环境变量误报由跨行正则引起，修为行内匹配后仅匹配已知合成值/占位。`git diff --cached --check` 在既有三份 Markdown 中报告 9 处双空格换行；为保留用户保护文档，未清理这些排版，不把该命令记为通过。
+
+提交前本轮运行 `uv sync --frozen --extra api` 成功；完整 pytest **139 passed、2 skipped**；Ruff check 通过，format 46 files formatted。之后切换到 `feat/b02-pattern-radar`；跟踪的业务目录在文档准备前干净，本地 `.agents/`、`.codex/` 与 Spec Kit 工具文件仍未跟踪，不纳入项目快照。
+
+按 numi-slice-dev 读取 B02 卡、技术方案及现有实现，核验 B01 `load_window/security_name/prepared_codes` 真实签名；使用系统 Python 的首次导入失败后改用安装环境 `.venv/bin/python` 核验通过，未把环境错误算项目测试。只读重新获取固定旧 commit 的雷达源码 22655 字节，SHA-256 `177aec1acb0bf5b209e5bc83d40faca0cdd6894ab5d1de3cd8e2c8908c018407`；只执行计算函数 AST，不导入旧数据库模块。实际新旧 `scan_one` 对照 **200/200 逐字段一致**；既有雷达/服务/算法摘要/消费者四组 **7 passed**。确证大小写过滤差异：旧 ST/st 原样匹配允许合成 St 名称，现 lower() 额外过滤，已列修复任务；终端三类分组/明细、CSV 边界和独立 fixture 也列待补。
+
+实际执行 Spec Kit 分层模板解析、`check-prerequisites.sh --json --paths-only`、`setup-plan.sh --json`、`setup-tasks.sh --json`，生成 `specs/002-pattern-radar/` 下 spec、plan、research、data-model、contracts/pattern-radar、quickstart、checklists/requirements 和 tasks 共 8 份文档。无 extensions.yml，前后 hooks 不适用。`.specify/feature.json` 是被忽略的本地 B02 指针；脚本输出的 BRANCH 为特性目录派生名 `002-pattern-radar`，实际 Git 分支以 git 命令核验的 `feat/b02-pattern-radar` 为准。
+
+B02 卡已同步真实上游和内部依赖、detections 显示字段及 **22 个交付路径**；tasks 共 **15 项，T001–T002 前置文档核验完成，其余 13 项待实施**。卡片与 tasks 文件表完全一致。没有修改生产源码、测试、SQL、锁文件或 CI；新 fixture、CLI 测试及新增场景均 NOT_RUN，未宣称 B02 完成。当前 `git diff --check` 通过；新 Spec Kit 目录仍未跟踪，普通 diff 不包含其内容，另作物理和清单核对。
+
+下一步：按 `.codex/skills/numi-slice-dev/SKILL.md` 阶段五，展示任务清单与原料卡交付映射后强制软停，等用户审核；收到“继续”后从 T003 生成可溯源 fixture 开始，依次 US1 算法/读取、US2 CSV、US3 中文展示，再全量回归及六项证据。不要再次询问 B01 是否可用，不重写已对照一致的算法；不要跳过任务审核先编码。
+
+## 2026-11-07 B02 实施与六项证据完成
+
+用户在任务审核后回复“继续”，按 numi-slice-dev 及 speckit-implement 串行实施 T003–T015；前置 requirements 检查清单 8/8 完成，无扩展 hooks。保留旧 MACD/背离算法，补独立固定旧版预期 fixture（4×120 根合成 OHLCV）、读取及严格阈值测试；修复 ST/st 大小写过滤偏差；恢复中文终端股票/ETF 三类分组、排序、前 30 项限制与完整汇总，保留 CSV 14 列/BOM/分级规则。PatternDetection 增加 close/change_pct/macd 供显示。共享 scanner_windows 增加数值转换、非负量和 OHLC 包络验证，仍允许有效负前复权价格；共享 scanner_cli 安全处理 SQLite 路径及输出错误，B03 原逻辑不重写。
+
+失败先行：ST 差异先 2 failed/64 passed；终端及输出错误先 5 failed/4 passed；SQLite 非法路径先复现 OperationalError，再最小修复。测试装配误用也已纠正，不改原有断言/黄金摘要/skip。中文薄入口实际由安装环境在临时目录运行，合成 transport 经 B01 准备、SQLite、真实 TA-Lib 到候选 CSV，退出 0；不使用真实提供方或数据库。
+
+实际命令及结果：`uv sync --frozen --extra api` 退出 0（20 packages）；专属两个文件 **80 passed**；旧算法摘要/服务/消费者三组 **6 passed**；B01 三组 **55 passed**；底座五组 **40 passed**；完整 `.venv/bin/pytest -q` 及 `-rs` 均 **218 passed、2 skipped**，仅两项显式 MySQL opt-in 跳过。Ruff check 通过，format **47 files already formatted**；config-check 退出 0（未加载 .env，鉴权状态 missing）；data-demo 合成三轨各 2 行 published；前端 tsc/Vite 构建成功（26 modules）。以上未加载 .env，未访问真实 TuShare/MySQL；不把历史 MySQL 结果当本轮结果。
+
+六项证据规范报告为 `docs/reports/B02-acceptance-report.md`，旧命名报告迁入并完整保留历史，不重复保留当前报告。原料卡/tasks 22 个路径动作逐项核对，21 个非空现存文件、1 个旧报告迁名删除；中文脚本核验无改动。已用 Git 对保护路径执行 diff --exit-code（退出 0），公共契约/存储/投影、SQL、依赖锁、CI 和既有不变量/摘要/消费者测试不变；AST 核对原 B02 测试函数一致。Spec Kit、路线图、卡片、README 与交接已同步完成状态。
+
+判定 **B02 有限范围开发 DoD PASS，待 Review/提交**。Python 类型、自动分层与完整业务端到端为 NOT_CONFIGURED；真实全市场/点时名称/停复牌、覆盖、ETF 单位/历史、端点权限与数据许可仍未验证。未下载全量历史、修改旧库、建远程、push 或部署。分支 feat/b02-pattern-radar、HEAD 6646539；工具目录继续未跟踪，不自动加入交付。
+
+下次直接继续：阅读本节、B02 报告及 `docs/raw-materials/README.md`，无需重开 B01/B02。用户 Review/提交后，以 `numi-slice-dev` 开发 **B03**：核验真实 B01 读取接口、固定旧 MACD 扫描代码及参数/排序/CSV/终端规则，独立生成或更新 Spec Kit 规格/计划/tasks，展示清单后按技能软停等待确认，再实施和获取六证据。没有需要现在额外裁决的业务问题；不以既有 B03 文件存在判其已验收。
+
+收尾核对：原料卡与 tasks 路径表精确一致，22/22 动作符合预期；报告保留旧文全文，所有新增/修改项目文件均在白名单内，T001–T015 全部勾选。`git diff --check` 独立复跑退出 0；`git diff --stat` 为 10 个已跟踪文件、674 插入/56 删除（不含未跟踪新报告、specs、fixture、CLI 测试；之后本条文字会增加文档计数），未用普通 diff 隐藏新文件。未执行本轮提交或提交后独立验收。

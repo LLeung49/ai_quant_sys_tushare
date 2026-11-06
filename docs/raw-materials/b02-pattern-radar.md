@@ -1,6 +1,6 @@
 # B02｜迁移形态选股雷达
 
-> 状态：需求草案，未实施或验收。依赖 [B01](b01-prepare-scanner-market-data.md) 提供的可用前复权行情；B01 读取接口尚未冻结。本卡保留旧算法及中文入口，不要求不同数据源产生相同候选。旧版固定 commit：`bb0f96d493f6634a08a21750d96bcdd606231926`。
+> 状态：2026-11-07 已完成有限范围六项证据 DoD（待 Review/提交），见 [验收报告](../reports/B02-acceptance-report.md)；真实全市场及外部准入未验收。依赖 [B01](b01-prepare-scanner-market-data.md) 已实现的有限范围前复权读取。本卡保留旧算法及中文入口，不要求不同数据源产生相同候选。旧版固定 commit：`bb0f96d493f6634a08a21750d96bcdd606231926`。
 
 ## 1. 这一节做什么
 
@@ -14,13 +14,13 @@
 
 `detect_bottom_divergence` 将 60 根分成前 50、近 10 根，各找收盘最低点；近低价不高于前低价，DIF 改善 `(近DIF-前DIF)/abs(前DIF)` 必须严格大于 5%，近段 DIF 小于 0，非有限值或前 DIF 绝对值 ≤1e-8 不判定。函数自身 `require_prev_downtrend=True`，但实际 `scan_one` 显式传全局 `REQUIRE_PREV_DOWNTREND=False`：应以运行入口为基线。`scan_bullish_patterns` 只检查最后一根的 10 种 TA-Lib 看涨形态，信号 ≥100。
 
-陷阱：① 上游 B01 只有准备结果，旧表读取适配尚未实现；② 算法结果列表与最终 CSV 过滤规则不同；③ 旧版按代码前缀分类基金及 ±9.9% 过滤只是历史近似，不应称为交易所真实涨跌停判断。
+陷阱：① B01 已提供独立新库读取，必须检查日期/锚点，不访问旧表；② 算法结果列表与最终 CSV 过滤规则不同；③ 旧版按代码前缀分类基金及 ±9.9% 过滤只是历史近似，不应称为交易所真实涨跌停判断。
 
 ## 3. 前置条件与停机准则
 
 - 使用 B01 同一目标日已准备的前复权行情；缺日期、复权口径不一致或窗口不可读取的证券分别跳过并报告，不借旧库补数。
 - 旧源码许可按项目已确认边界复用；TA-Lib 在 Mac 安装与运行需在实施期验证。默认测试全离线，不读 `.env`。
-- B01 的稳定读取入口、证券名称及分类映射尚未实现，本卡是目标契约草案；实现前先解决这几个依赖，不能宣称端到端已经打通。
+- B01 的 `load_window(asset_type, code, target, count)`、`security_name(asset_type, code, target)` 和 `prepared_codes(asset_type)` 已物理核验；证券名称缺乏目标时点证据时必须明确缺失或由操作者显式提供，类别映射使用 `ScanSecurity`。有限读取/模拟冒烟不等于全市场验证。
 
 ## 4. 依赖与被依赖
 
@@ -73,6 +73,7 @@
 | 字段 | 类型 | 示例与规则 |
 | --- | --- | --- |
 | `candidates` | `tuple[PatternCandidate, ...]` | `600000.SH / A-双重共振 / 1.20`；按等级升序、量比降序。 |
+| `detections` | `tuple[PatternDetection, ...]` | 保留中间信号，不被 CSV 过滤删除；用于旧分类显示和命中统计。 |
 | `skipped` | `tuple[SkippedSecurity, ...]` | `000001.SZ / insufficient_history`；与未命中区分。 |
 | `scanned_count` | `int` | 实际进入算法的证券数；不冒称全市场覆盖。 |
 | `csv_paths` | `tuple[str, ...]` | 非空类别写 `outputs/候选池_股票_YYYY-MM-DD.csv` 或 `outputs/候选池_ETF基金_YYYY-MM-DD.csv`，UTF-8 BOM；无候选不新建文件。 |
@@ -96,7 +97,7 @@ class PatternRadarRequest:
 class SkippedSecurity:
     security_code: str
     reason: Literal['missing_history', 'insufficient_history', 'missing_target_day',
-                    'unknown_asset_type', 'invalid_history']
+                    'unknown_asset_type', 'unknown_security_name', 'invalid_history']
 
 @dataclass(frozen=True)
 class PatternCandidate:
@@ -120,24 +121,42 @@ class DivergenceDetail:
     days_apart: int
 
 @dataclass(frozen=True)
+class PatternDetection:
+    security_code: str
+    name: str
+    asset_type: Literal['a_share', 'exchange_etf']
+    has_divergence: bool
+    bullish_patterns: tuple[tuple[str, str, int], ...]
+    combined: bool
+    volume_ratio: float
+    divergence: DivergenceDetail | None
+    close: float
+    change_pct: float
+    macd: float
+
+@dataclass(frozen=True)
 class PatternRadarResult:
     target_date: date
     input_scope: Literal['explicit_subset', 'local_universe']
     scanned_count: int
+    detections: tuple[PatternDetection, ...]
     candidates: tuple[PatternCandidate, ...]
     skipped: tuple[SkippedSecurity, ...]
     csv_paths: tuple[str, ...]
 
-def scan_pattern_radar(request: PatternRadarRequest) -> PatternRadarResult: ...
+def scan_pattern_radar(
+    request: PatternRadarRequest, *, source, securities,
+    output_dir="outputs", input_scope="explicit_subset"
+) -> PatternRadarResult: ...
 ```
 
-这是新项目目标，不声称原脚本已提供此签名。底背离/形态中间列表和旧终端展示亦需保留；固定旧输出结构以旧 `run_radar` 字段为回归基线。
+这是新项目实际调用边界；source 为内部 B01 读取依赖，securities 为代码到 `ScanSecurity` 的名称/类别映射，output_dir/input_scope 为入口配置，不是额外用户业务必填字段。`PatternDetection` 已用于底背离/形态中间列表，字段为代码/名称/类别、背离标志、形态（中文名/函数名/强度）、共振标志、量比及背离明细；本轮补充 close/change_pct/macd 以恢复旧展示。固定旧 `run_radar` 的分组、排序、单一信号最多显示 30 条、统计和主要明细均须保留；不要求逐空格或耗时相同。
 
 ## 7. 字段与规则
 
 - 双重共振为背离且至少一个看涨形态，并满足量比 ≥1 或有强形态信号 ≥200；导出等级 A。
 - 未列为双重共振的背离且量比 ≥1 导出 B；未列为双重共振的形态且量比 ≥1.5 导出 C；按旧代码两类循环分别处理，不擅自去重。
-- CSV 导出过滤名称含 `ST`/`st`、绝对涨跌幅 ≥9.9%、量比 <0.3；显示结果与最终导出不等同。证券类别优先由 B01 的可信资料判定；对旧前缀分类差异另出对照，未知类别不得静默归类。
+- CSV 导出按旧版大小写原样过滤名称含 `ST`/`st`（不额外扩大为 `St`/`sT`）、绝对涨跌幅 ≥9.9%、量比 <0.3；显示结果与最终导出不等同。证券类别优先由 B01 的可信资料判定；对旧前缀分类差异另出对照，未知类别不得静默归类。
 - CSV 旧列：`信号等级,代码,名称,类型,收盘价,涨跌幅%,量比,K线形态,MACD,背离前价,背离近价,背离前MACD,背离近MACD,背离间距日`；无背离字段留空。
 
 ## 8. 验收标准和必须测试
@@ -159,10 +178,32 @@ def scan_pattern_radar(request: PatternRadarRequest) -> PatternRadarResult: ...
 
 ## 11. 交付物清单
 
-- [ ] `src/quant_sys/pattern_radar.py`：旧算法和扫描服务。
-- [ ] `src/pattern_detection/9-形态选股雷达.py`：兼容入口。
-- [ ] `tests/test_pattern_radar.py`、`tests/fixtures/pattern_radar_bars.json`：离线与固定输入对照。
-- [ ] `docs/reports/B02-pattern-radar-acceptance.md`：命令、结果和未核验项。
-- [ ] `docs/STATUS.md`、`docs/session-handoff.md`：进度及交接。
+以下为本轮开发前固定的逐路径白名单，与 `specs/002-pattern-radar/tasks.md` 对齐。共享窗口/CLI 修改仅限本卡读取与显示兼容，必须运行 B01/B03 回归；依赖、CI、公共存储/投影和既有黄金摘要只读。
 
-若依赖 TA-Lib、名称适配或 B01 读取需要修改 `pyproject.toml`、`uv.lock` 或既有存储，实施任务必须先列明具体修改并审查兼容；本卡不表示这些文件已改变。
+| 文件路径 | 任务 |
+| --- | --- |
+| `src/quant_sys/pattern_radar.py` | T006、T008 |
+| `src/quant_sys/scanner_windows.py` | T006 |
+| `src/quant_sys/scanner_cli.py` | T010 |
+| `src/pattern_detection/9-形态选股雷达.py` | T011 |
+| `tests/test_pattern_radar.py` | T003–T005、T007 |
+| `tests/test_pattern_radar_cli.py` | T009、T011 |
+| `tests/fixtures/pattern_radar_bars.json` | T003 |
+| `README.md` | T014 |
+| `docs/reports/B02-acceptance-report.md` | T012–T013 |
+| `docs/reports/B02-pattern-radar-acceptance.md` | T013（迁入新报告后删除） |
+| `docs/raw-materials/b02-pattern-radar.md` | T002、T014 |
+| `docs/raw-materials/README.md` | T014 |
+| `docs/STATUS.md` | T015 |
+| `docs/session-handoff.md` | T015 |
+| `specs/002-pattern-radar/spec.md` | T002 |
+| `specs/002-pattern-radar/plan.md` | T002 |
+| `specs/002-pattern-radar/research.md` | T001 |
+| `specs/002-pattern-radar/data-model.md` | T002 |
+| `specs/002-pattern-radar/contracts/pattern-radar.md` | T002 |
+| `specs/002-pattern-radar/quickstart.md` | T002、T012 |
+| `specs/002-pattern-radar/checklists/requirements.md` | T002 |
+| `specs/002-pattern-radar/tasks.md` | T015 |
+
+
+本清单固定了已查明的实现和测试路径；fixture/CLI 测试及新验收报告已落盘，实际通过证据见报告，不能仅因路径存在判定通过。报告迁名保留历史，不产生重复当前报告。若进一步需要修改受保护依赖或存储，仍须说明兼容影响并按指引处理，不以本卡授权任意改动。

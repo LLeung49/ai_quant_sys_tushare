@@ -2,9 +2,11 @@
 
 import math
 import csv
+import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 from quant_sys.scanner_windows import SkippedSecurity, load_scanner_window
 
@@ -41,8 +43,8 @@ class DivergenceDetail:
 class PatternCandidate:
     security_code: str
     name: str
-    asset_type: str
-    signal_level: str
+    asset_type: Literal["a_share", "exchange_etf"]
+    signal_level: Literal["A-双重共振", "B-底背离放量", "C-形态放量"]
     close: float
     change_pct: float
     volume_ratio: float
@@ -55,18 +57,21 @@ class PatternCandidate:
 class PatternDetection:
     security_code: str
     name: str
-    asset_type: str
+    asset_type: Literal["a_share", "exchange_etf"]
     has_divergence: bool
     bullish_patterns: tuple[tuple[str, str, int], ...]
     combined: bool
     volume_ratio: float
     divergence: DivergenceDetail | None
+    close: float
+    change_pct: float
+    macd: float
 
 
 @dataclass(frozen=True)
 class PatternRadarResult:
     target_date: date
-    input_scope: str
+    input_scope: Literal["explicit_subset", "local_universe"]
     scanned_count: int
     detections: tuple[PatternDetection, ...]
     candidates: tuple[PatternCandidate, ...]
@@ -75,12 +80,22 @@ class PatternRadarResult:
 
 
 def scan_pattern_radar(
-    request, *, source, securities, output_dir="outputs", input_scope="explicit_subset"
-):
+    request: PatternRadarRequest,
+    *,
+    source,
+    securities,
+    output_dir="outputs",
+    input_scope="explicit_subset",
+) -> PatternRadarResult:
     """Run the legacy pattern radar over injected local market windows."""
     if (
         type(request.target_date) is not date
+        or not isinstance(request.security_codes, tuple)
         or not request.security_codes
+        or any(
+            not isinstance(code, str) or not re.fullmatch(r"\d{6}\.(SH|SZ|BJ)", code)
+            for code in request.security_codes
+        )
         or input_scope not in ("explicit_subset", "local_universe")
     ):
         raise ValueError("invalid_request")
@@ -120,9 +135,17 @@ def scan_pattern_radar(
                     result["combined"],
                     result["vol_ratio"],
                     divergence,
+                    result["close"],
+                    result["change_pct"],
+                    result["macd"],
                 )
             )
-        if "st" in name.lower() or abs(result["change_pct"]) >= 9.9 or result["vol_ratio"] < 0.3:
+        if (
+            "ST" in name
+            or "st" in name
+            or abs(result["change_pct"]) >= 9.9
+            or result["vol_ratio"] < 0.3
+        ):
             continue
         levels = []
         if result["combined"]:
@@ -273,11 +296,7 @@ def scan_one(df, lookback=60):
     has_divergence, divergence = detect_bottom_divergence(
         c, macd, lookback, require_prev_downtrend=False
     )
-    patterns = []
-    for function, name in BULLISH_PATTERNS.items():
-        value = getattr(talib, function)(o, h, low, c)[-1]
-        if value >= 100:
-            patterns.append((name, function, int(value)))
+    patterns = scan_bullish_patterns(o, h, low, c)
     average = talib.SMA(v, timeperiod=20)[-1]
     ratio = float(v[-1] / average) if not np.isnan(average) and average > 0 else 0.0
     return {
@@ -292,3 +311,15 @@ def scan_one(df, lookback=60):
         and bool(patterns)
         and (ratio >= 1.0 or any(pattern[2] >= 200 for pattern in patterns)),
     }
+
+
+def scan_bullish_patterns(o, h, low, c, min_signal=100):
+    """Preserve the legacy ten-pattern scan and last-bar signal threshold."""
+    import talib
+
+    found = []
+    for function, name in BULLISH_PATTERNS.items():
+        value = getattr(talib, function)(o, h, low, c)[-1]
+        if value >= min_signal:
+            found.append((name, function, int(value)))
+    return found

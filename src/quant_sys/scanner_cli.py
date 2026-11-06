@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+import sqlite3
 from contextlib import contextmanager
 from datetime import date
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -137,17 +138,14 @@ def main(scanner, argv=None):
                 )
             else:
                 raise ValueError("invalid_scanner")
-    except (StorageError, ImportError):
-        print("扫描失败：数据库不可用或缺少依赖")
+    except (StorageError, ImportError, OSError, sqlite3.Error):
+        print("扫描失败：数据库、依赖或输出目录不可用")
         return 1
     print(
         f"目标日 {result.target_date}，范围 {result.input_scope}：扫描 {result.scanned_count}，候选 {len(result.candidates)}，跳过 {len(result.skipped)}"
     )
-    for item in getattr(result, "detections", ()):
-        print(
-            f"信号 {item.security_code} {item.name} 背离={item.has_divergence} "
-            f"共振={item.combined} 形态={','.join(p[0] for p in item.bullish_patterns)}"
-        )
+    if scanner == "pattern":
+        _print_pattern_results(result)
     for item in result.candidates:
         level = getattr(item, "signal_level", getattr(item, "tradable_label", ""))
         print(f"{item.security_code} {item.name} {item.asset_type} {level}")
@@ -156,3 +154,69 @@ def main(scanner, argv=None):
     for path in result.csv_paths:
         print(f"结果文件 {path}")
     return 0 if result.scanned_count else 1
+
+
+def _print_pattern_results(result):
+    """Retain the legacy radar's grouped, unfiltered signal explanations."""
+    from collections import Counter
+
+    combined = sorted(
+        (item for item in result.detections if item.combined),
+        key=lambda item: (len(item.bullish_patterns), item.volume_ratio),
+        reverse=True,
+    )
+    divergence = sorted(
+        (item for item in result.detections if item.has_divergence and not item.combined),
+        key=lambda item: item.volume_ratio,
+        reverse=True,
+    )
+    patterns = sorted(
+        (item for item in result.detections if item.bullish_patterns and not item.combined),
+        key=lambda item: item.volume_ratio,
+        reverse=True,
+    )
+    for label, asset in (("股票", "a_share"), ("ETF/基金", "exchange_etf")):
+        for title, records in (
+            ("双重共振", combined),
+            ("仅MACD底背离", divergence),
+            ("仅看涨K线形态", patterns),
+        ):
+            subset = [item for item in records if item.asset_type == asset]
+            limit = None if title == "双重共振" else 30
+            print(f"\n--- {label} - {title} ({len(subset)} 只) ---")
+            if not subset:
+                print("  (无)")
+                continue
+            for item in subset[:limit]:
+                prefix = (
+                    f"{item.security_code} {item.name} 收盘{item.close:.2f} "
+                    f"{item.change_pct:+.2f}% 量比{item.volume_ratio:.1f}x"
+                )
+                shape = ",".join(p[0] for p in item.bullish_patterns)
+                if title == "双重共振":
+                    strength = "强" if any(p[2] >= 200 for p in item.bullish_patterns) else "标准"
+                    div = item.divergence
+                    print(
+                        f"{prefix} {strength} {shape} "
+                        f"价{div.previous_price}->{div.recent_price} "
+                        f"MACD{div.previous_dif}->{div.recent_dif}"
+                    )
+                elif title == "仅MACD底背离":
+                    print(f"{prefix} MACD{item.macd:.4f} {item.divergence.days_apart}日")
+                else:
+                    print(f"{prefix} {shape}")
+            if limit and len(subset) > limit:
+                print(f"  ... 还有 {len(subset) - limit} 只")
+    print(f"\n扫描汇总 ({result.target_date})")
+    for label, total in (
+        ("MACD底背离", sum(item.has_divergence for item in result.detections)),
+        ("看涨K线形态", sum(bool(item.bullish_patterns) for item in result.detections)),
+        ("双重共振", len(combined)),
+    ):
+        percent = total / result.scanned_count * 100 if result.scanned_count else 0
+        print(f"{label}: {total} ({percent:.1f}%)")
+    counts = Counter(p[0] for item in result.detections for p in item.bullish_patterns)
+    if counts:
+        print("形态命中分布:")
+        for name, count in counts.most_common():
+            print(f"  {name}: {count}")

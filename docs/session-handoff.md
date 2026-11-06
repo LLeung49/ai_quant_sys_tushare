@@ -1,3 +1,24 @@
+# 最新交接：B02 完成有限范围 DoD（2026-11-07）
+
+- 用户“继续”已确认 B02 tasks；T001–T015 完成。规范报告 `docs/reports/B02-acceptance-report.md`，旧报告迁名且历史原文保留；B02 待 Review/提交，无新业务裁决问题。
+- 当前分支 feat/b02-pattern-radar，基线 6646539；本轮三份源码修改、专属测试/fixture、README 和切片文档。公共契约、投影、存储、SQL、依赖锁、CI、黄金摘要与既有断言不改。工具目录未跟踪，不批量提交。
+- 结果：冻结 uv 成功；B02 专属 80 passed；B01 55 passed；旧算法/消费者 6 passed；底座子集 40 passed；全量 218 passed、2 skipped（MySQL opt-in）；Ruff/format 47 文件、CLI 合成演示、前端构建均通过。本轮无真实 TuShare/MySQL 请求。
+- 保留旧算法，修复 ST/st 大小写偏差，补强共享窗口数值边界、恢复三类终端详情与统计、安全处理数据库/导出错误；实际中文脚本临时 SQLite 测试通过。22 路径动作：21 个非空现存文件、1 个报告迁名删除。
+- Python 类型/自动分层/完整业务 E2E 未配置；真实全市场/历史名称状态/单位权限许可未验证。B01/B02 有限 PASS 不代表一期全验收。
+- 下一候选 B03：Review/提交后按 numi-slice-dev 独立核验旧 MACD 扫描与已确认卡片，推进 Spec Kit、展示 tasks 并遵守审核软停；不再重复 B01/B02，不连接旧库/全量下载/push。
+
+---
+
+# 历史交接：B02 任务待审核（2026-11-07）
+
+- 用户同意 B01 后继续；本轮建立项目快照 `6646539`（103 文件），切换 `feat/b02-pattern-radar`；未 push。工具目录和 `.env` 未提交。B01 报告中“源码尚未跟踪”是提交前历史，本条为更新事实。
+- 已执行 numi-slice-dev 的前置核验和 Spec Kit specify/clarify/plan/tasks：目录 `specs/002-pattern-radar/`，15 任务，22 交付路径与 B02 卡完全对齐；没有需新增裁决的业务歧义。必须按阶段五停在任务审核，用户回复“继续”才进入本轮业务编码。
+- 新旧固定源码 `scan_one` 200/200 对照一致，既有相关四组 7 passed；提交前完整离线 139 passed、2 skipped，Ruff 通过。B02 新 fixture/CSV/终端验收均 NOT_RUN，不能继承 B01 PASS。
+- 缺口已落任务：独立 fixture、读取/阈值/CSV 边界，旧 ST/st 大小写语义（现 lower() 过度过滤），中文三类分组/详细信息/排序/统计，安全导出故障；已有算法不重写。
+- 当前无源码/测试/SQL/依赖/CI 差异，仅文档变化；Spec Kit 新目录尚未跟踪，`.specify/feature.json` 为忽略的本地指针。读取 docs/STATUS.md 最新条目和 B02 tasks 后继续 T003，不重新进入 B01。
+
+---
+
 # 最新交接：B01 收尾（2026-11-07）
 
 - B01 有限范围实现及六项证据 DoD PASS；真实全市场/外部准入未验收。规范入口：`docs/reports/B01-acceptance-report.md`；原报告改名且完整保留历史。路线图和卡片、Spec Kit 均已同步。
