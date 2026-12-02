@@ -1,0 +1,16 @@
+{
+  "industry_code": "801016.SI",
+  "industry_name": "种植业",
+  "trade_date": "2026-11-19",
+  "previous_trade_date": "2026-11-18",
+  "previous_index": "1000",
+  "members": [
+    {"stock_code": "000998.SZ", "previous_close": "10", "close": "11", "volume": "1000", "amount": "1000000"},
+    {"stock_code": "600313.SH", "previous_close": "20", "close": "19", "volume": "2000", "amount": "2000000"}
+  ],
+  "sw_daily": {
+    "ts_code": "801016.SI", "trade_date": "20261119", "name": "种植业",
+    "open": "1220", "high": "1250", "low": "1210", "close": "1234",
+    "pct_change": "2.5", "vol": "30", "amount": "300"
+  }
+}

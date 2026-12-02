@@ -1,0 +1,126 @@
+{
+  "description": "实测600475.SH收盘与因子；OHLC其余字段为合成测试数据，不可视为实测",
+  "security_code": "600475.SH",
+  "target_date": "2026-11-26",
+  "observed": [
+    {
+      "api": "stk_factor_pro",
+      "params": {
+        "ts_code": "600475.SH",
+        "start_date": "20261120",
+        "end_date": "20261126"
+      },
+      "observed_utc": "2026-11-27T08:06:35.103281+00:00",
+      "rows": [
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261120",
+          "close": "10.93",
+          "close_qfq": "10.93",
+          "close_hfq": "58.30827",
+          "adj_factor": "5.3347"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261123",
+          "close": "10.93",
+          "close_qfq": "10.82992",
+          "close_hfq": "58.30827",
+          "adj_factor": "5.3347"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261124",
+          "close": "10.7",
+          "close_qfq": "10.7",
+          "close_hfq": "57.6088",
+          "adj_factor": "5.384"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261125",
+          "close": "10.07",
+          "close_qfq": "10.07",
+          "close_hfq": "54.21688",
+          "adj_factor": "5.384"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261126",
+          "close": "9.95",
+          "close_qfq": "9.95",
+          "close_hfq": "53.5708",
+          "adj_factor": "5.384"
+        }
+      ]
+    },
+    {
+      "api": "adj_factor",
+      "params": {
+        "ts_code": "600475.SH",
+        "start_date": "20261120",
+        "end_date": "20261126"
+      },
+      "observed_utc": "2026-11-27T08:06:35.554841+00:00",
+      "rows": [
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261120",
+          "adj_factor": "5.3347"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261123",
+          "adj_factor": "5.3347"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261124",
+          "adj_factor": "5.384"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261125",
+          "adj_factor": "5.384"
+        },
+        {
+          "ts_code": "600475.SH",
+          "trade_date": "20261126",
+          "adj_factor": "5.384"
+        }
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "trade_date": "20261120",
+      "static_qfq": "10.93",
+      "target_20261126_qfq": "10.829917",
+      "static_hfq": "58.30827"
+    },
+    {
+      "trade_date": "20261123",
+      "static_qfq": "10.82992",
+      "target_20261126_qfq": "10.829917",
+      "static_hfq": "58.30827"
+    },
+    {
+      "trade_date": "20261124",
+      "static_qfq": "10.7",
+      "target_20261126_qfq": "10.700000",
+      "static_hfq": "57.6088"
+    },
+    {
+      "trade_date": "20261125",
+      "static_qfq": "10.07",
+      "target_20261126_qfq": "10.070000",
+      "static_hfq": "54.21688"
+    },
+    {
+      "trade_date": "20261126",
+      "static_qfq": "9.95",
+      "target_20261126_qfq": "9.950000",
+      "static_hfq": "53.5708"
+    }
+  ]
+}

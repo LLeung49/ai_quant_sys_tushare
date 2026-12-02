@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "created_for": "C02-M02",
+    "note": "All securities and values are test-only examples; no provider response or credential is included."
+  },
+  "dates": {
+    "previous": "2026-11-20",
+    "target": "2026-11-23",
+    "next": "2026-11-24"
+  },
+  "cases": {
+    "ordinary_stock_increment_event_unknown": {
+      "asset_type": "a_share",
+      "security_code": "600000.SH",
+      "stored_dates": ["2026-11-20"],
+      "candidate_dates": ["2026-11-20", "2026-11-23"],
+      "event_lookup": "not_requested",
+      "event_status": "unknown",
+      "baseline_verified": true,
+      "bridge_factor_dates": ["2026-11-20", "2026-11-23"],
+      "verified_qfq_overlap_dates": ["2026-11-20"],
+      "basis_check": "compatible",
+      "expected": {"decision": "not_required", "commit": true, "write_dates": ["2026-11-23"]}
+    },
+    "ordinary_stock_missing_factor": {
+      "asset_type": "a_share",
+      "security_code": "600001.SH",
+      "stored_dates": ["2026-11-20"],
+      "candidate_dates": ["2026-11-20", "2026-11-23"],
+      "event_lookup": "not_requested",
+      "event_status": "unknown",
+      "baseline_verified": true,
+      "bridge_factor_dates": ["2026-11-20"],
+      "verified_qfq_overlap_dates": ["2026-11-20"],
+      "basis_check": "unknown",
+      "missing_evidence_reasons": ["factor_date_missing:2026-11-23"],
+      "expected": {"decision": "unknown", "commit": false, "reason": "factor_date_missing"}
+    },
+    "positive_basis_conflict": {
+      "asset_type": "a_share",
+      "security_code": "600005.SH",
+      "baseline_verified": true,
+      "bridge_factor_dates": ["2026-11-20", "2026-11-23"],
+      "verified_qfq_overlap_dates": ["2026-11-20"],
+      "basis_check": "conflict",
+      "known_conflict_reasons": ["qfq_overlap_price_changed_without_explained_basis"],
+      "expected": {"decision": "required", "commit_increment": false, "report_conflict": true}
+    },
+    "known_qfq_basis_change": {
+      "asset_type": "a_share",
+      "security_code": "600002.SH",
+      "stored_rows": {
+        "2026-11-20": {"raw_close": "10.000000", "qfq_close_old_basis": "8.000000", "hfq_close": "9.600000"}
+      },
+      "candidate_rows": {
+        "2026-11-20": {"raw_close": "10.000000", "qfq_close_new_basis": "7.384615", "hfq_close": "9.600000"},
+        "2026-11-23": {"raw_close": "11.000000", "qfq_close_new_basis": "11.000000", "hfq_close": "14.300000"}
+      },
+      "expected": {
+        "decision": "required",
+        "qfq_rewrite_dates": ["2026-11-20", "2026-11-23"],
+        "raw_hfq_insert_dates": ["2026-11-23"],
+        "raw_hfq_old_rows_unchanged": true,
+        "all_changes_one_transaction": true
+      }
+    },
+    "etf_factor_adaptation": {
+      "asset_type": "exchange_etf",
+      "security_code": "510300.SH",
+      "raw_close": "4.000000",
+      "factor_day": "1.800000",
+      "factor_anchor_date": "2026-11-24",
+      "factor_anchor": "2.000000",
+      "expected": {"qfq_close": "3.600000", "hfq_close": "7.200000", "anchor_must_be_preserved": true}
+    },
+    "suspended_no_valid_bar": {
+      "asset_type": "a_share",
+      "security_code": "600003.SH",
+      "target_date": "2026-11-23",
+      "suspend_evidence": "confirmed_full_day",
+      "expected": {"increment_execution": "no_valid_bar", "fabricate_zero_price": false}
+    },
+    "not_yet_listed": {
+      "asset_type": "exchange_etf",
+      "security_code": "510301.SH",
+      "target_date": "2026-11-23",
+      "listing_date": "2026-11-24",
+      "expected": {"increment_execution": "no_valid_bar", "invent_history": false}
+    },
+    "valid_no_price_day_and_real_gap": {
+      "asset_type": "a_share",
+      "security_code": "600004.SH",
+      "missing_dates": ["2026-11-18", "2026-11-19"],
+      "effective_price_dates": ["2026-11-17", "2026-11-20", "2026-11-23"],
+      "no_price_day_proof": ["2026-11-18"],
+      "unexplained_gap": ["2026-11-19"],
+      "expected": {"do_not_fill_zero_or_previous_close": true, "retain_real_gap": true}
+    },
+    "older_target_missing_rows": {
+      "asset_type": "exchange_etf",
+      "security_code": "510300.SH",
+      "target_date": "2026-11-23",
+      "stored_later_date": "2026-11-24",
+      "target_rows_present": ["raw", "qfq"],
+      "target_rows_missing": ["hfq"],
+      "expected": {"increment_execution": "blocked", "automatic_older_date_insert": false, "report_missing_projection": "hfq"}
+    },
+    "rounded_qfq_ratio_is_not_automatic_conflict": {
+      "raw_closes": ["1.000000", "1.010000"],
+      "qfq_closes_rounded_6dp": ["0.123457", "0.124691"],
+      "exact_basis_ratio": "0.123456789",
+      "expected": {"infer_basis_change_from_rounded_prices_alone": false, "unexplained_result": "unknown"}
+    },
+    "rate_limit_and_budget": {
+      "planned_logical_requests": 3,
+      "max_physical_attempts": 3,
+      "retry_count": 0,
+      "rate_limit_outcome": "stop_new_requests_and_report",
+      "expected": {"retry_counts_against_budget": true, "credential_fields_in_report": false}
+    }
+  }
+}

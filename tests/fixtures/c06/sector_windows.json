@@ -1,0 +1,14 @@
+{
+  "target_date": "2026-11-19",
+  "observations": 61,
+  "catalog": {
+    "1": [{"code": "801010.SI", "name": "农林牧渔", "published": true}],
+    "2": [
+      {"code": "801016.SI", "name": "种植业", "published": true},
+      {"code": "801217.SI", "name": "本地生活服务Ⅱ", "published": false, "gap": "source_empty"},
+      {"code": "801992.SI", "name": "航运港口", "published": true, "membership": "partial"}
+    ]
+  },
+  "expected_source": "tushare_sw_daily_v1",
+  "expected_audit_keys": 244
+}

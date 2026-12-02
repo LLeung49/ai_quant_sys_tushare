@@ -1,46 +1,30 @@
-[build-system]
-requires = ["setuptools==82.0.1"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "ai-quant-sys-tushare"
 version = "0.1.0"
-description = "Offline-first quantitative research foundation"
-requires-python = ">=3.11,<3.12"
-dependencies = []
-
-[project.optional-dependencies]
-api = ["uvicorn==0.46.0"]
-data = [
-    "httpx==0.28.1",
-    "numpy>=2,<3",
-    "ta-lib>=0.6,<0.7",
-]
-mysql = [
-    "pymysql==1.2.3",
+description = "Selective migration of finite market collection"
+requires-python = ">=3.11.5,<3.12"
+dependencies = [
+    "akshare==1.20.45",
+    "pandas",
+    "pymysql",
+    "python-dotenv",
+    "httpx",
+    "TA-Lib==0.8.3",
+    "fastapi>=0.165.0",
+    "uvicorn>=0.54.0",
+    "tqdm==4.70.1",
 ]
 
 [dependency-groups]
-dev = [
-    "pytest==9.0.3",
-    "ruff==0.15.12",
-    "httpx==0.28.1",
-    "numpy>=2,<3",
-    "ta-lib>=0.6,<0.7",
-]
-
-[project.scripts]
-quant-sys = "quant_sys.cli:main"
-
-[tool.setuptools.packages.find]
-where = ["src"]
+dev = ["pytest", "ruff"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
-markers = [
-  "mysql_integration: opt-in local MySQL contract verification",
-]
+markers = ["mysql: explicit isolated MySQL integration", "akshare: finite live AKShare integration", "tushare: finite live TuShare integration"]
 
 [tool.ruff]
 target-version = "py311"
-line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

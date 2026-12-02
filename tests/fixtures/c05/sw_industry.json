@@ -1,0 +1,22 @@
+{
+  "classification_version": "SW2021",
+  "as_of_date": "2026-11-19",
+  "catalog": [
+    {"index_code": "801010.SI", "industry_name": "农林牧渔", "parent_code": "0", "level": "L1", "industry_code": "110000", "is_pub": "1", "src": "SW2021"},
+    {"index_code": "801016.SI", "industry_name": "种植业", "parent_code": "110000", "level": "L2", "industry_code": "110100", "is_pub": "1", "src": "SW2021"},
+    {"index_code": "801170.SI", "industry_name": "交通运输", "parent_code": "0", "level": "L1", "industry_code": "420000", "is_pub": "1", "src": "SW2021"},
+    {"index_code": "801175.SI", "industry_name": "铁路公路", "parent_code": "420000", "level": "L2", "industry_code": "420500", "is_pub": "1", "src": "SW2021"},
+    {"index_code": "801783.SI", "industry_name": "医疗服务", "parent_code": "370000", "level": "L2", "industry_code": "370600", "is_pub": "1", "src": "SW2021"},
+    {"index_code": "801150.SI", "industry_name": "医药生物", "parent_code": "0", "level": "L1", "industry_code": "370000", "is_pub": "1", "src": "SW2021"}
+  ],
+  "current_members": [
+    {"l1_code": "801010.SI", "l1_name": "农林牧渔", "l2_code": "801016.SI", "l2_name": "种植业", "l3_code": "850111.SI", "l3_name": "种子", "ts_code": "000998.SZ", "name": "隆平高科", "in_date": "20240101", "out_date": "", "is_new": "Y"},
+    {"l1_code": "801010.SI", "l1_name": "农林牧渔", "l2_code": "801016.SI", "l2_name": "种植业", "l3_code": "850121.SI", "l3_name": "水产养殖", "ts_code": "600598.SH", "name": "北大荒", "in_date": "20240101", "out_date": "", "is_new": "Y"},
+    {"l1_code": "801150.SI", "l1_name": "医药生物", "l2_code": "801783.SI", "l2_name": "医疗服务", "l3_code": "850451.SI", "l3_name": "医疗服务", "ts_code": "300015.SZ", "name": "爱尔眼科", "in_date": "20240101", "out_date": "", "is_new": "Y"},
+    {"l1_code": "801150.SI", "l1_name": "医药生物", "l2_code": "801783.SI", "l2_name": "医疗服务", "l3_code": "850451.SI", "l3_name": "医疗服务", "ts_code": "830946.BJ", "name": "森萱医药", "in_date": "20240101", "out_date": "", "is_new": "Y"}
+  ],
+  "former_member": {"l1_code": "801010.SI", "l1_name": "农林牧渔", "l2_code": "801016.SI", "l2_name": "种植业", "l3_code": "850111.SI", "l3_name": "种子", "ts_code": "000998.SZ", "name": "隆平高科", "in_date": "20200101", "out_date": "20231231", "is_new": "N"},
+  "zero_member_industry": "801175.SI",
+  "conflict_l2_code": "801783.SI",
+  "saturated_page_size": 2000
+}

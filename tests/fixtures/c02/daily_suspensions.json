@@ -1,0 +1,34 @@
+{
+  "stock_code": "600519.SH",
+  "etf_code": "510300.SH",
+  "history_start": "2021-11-26",
+  "target_date": "2026-11-26",
+  "last_bar": "2026-11-24",
+  "confirmed_dates": ["2026-11-25", "2026-11-26"],
+  "outside_history": "2021-11-25",
+  "next_date": "2026-11-27",
+  "ordinary_dates": ["2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24"],
+  "observations": {
+    "confirmed": {"ts_code": "600519.SH", "trade_date": "20261126", "suspend_type": "S", "suspend_timing": null},
+    "intraday": {"ts_code": "600519.SH", "trade_date": "20261126", "suspend_type": "S", "suspend_timing": "09:30-10:30"},
+    "resumed": {"ts_code": "600519.SH", "trade_date": "20261126", "suspend_type": "R", "suspend_timing": null},
+    "wrong_code": {"ts_code": "000001.SZ", "trade_date": "20261126", "suspend_type": "S", "suspend_timing": null},
+    "wrong_date": {"ts_code": "600519.SH", "trade_date": "20261127", "suspend_type": "S", "suspend_timing": null},
+    "observed_at": "2026-11-25T00:00:00+00:00",
+    "older_observed_at": "2026-11-24T00:00:00+00:00",
+    "empty_response": [],
+    "duplicate_response": [
+      {"ts_code": "600519.SH", "trade_date": "20261126", "suspend_type": "S", "suspend_timing": null},
+      {"ts_code": "600519.SH", "trade_date": "20261126", "suspend_type": "S", "suspend_timing": null}
+    ],
+    "saturated_response_count": 5000,
+    "failure_code": 429
+  },
+  "inventory_cases": {
+    "matching": {"raw": "2021-11-26", "qfq": "2021-11-26", "bfq": "2021-11-26"},
+    "mismatched": {"raw": "2021-11-25", "qfq": "2021-11-26", "bfq": "2021-11-26"},
+    "empty": {"raw": null, "qfq": null, "bfq": null}
+  },
+  "price_conflict": {"stock_code": "600519.SH", "trade_date": "2026-11-26", "mode": "raw", "close_price": "10.000000"},
+  "concurrent_price": {"stock_code": "600519.SH", "trade_date": "2026-11-26", "mode": "qfq", "close_price": "10.000000"}
+}

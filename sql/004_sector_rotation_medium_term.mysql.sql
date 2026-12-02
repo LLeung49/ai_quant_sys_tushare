@@ -1,0 +1,40 @@
+CREATE TABLE sector_rotation_run_log (
+  run_id CHAR(36) NOT NULL, as_of_date DATE NOT NULL, sector_level TINYINT NOT NULL,
+  model_version VARCHAR(32) NOT NULL, source_stage VARCHAR(32) NOT NULL,
+  config_hash CHAR(64) NOT NULL, input_fingerprint CHAR(64) NOT NULL,
+  source_max_trade_date DATE NULL, status VARCHAR(16) NOT NULL,
+  started_at DATETIME NOT NULL, finished_at DATETIME NULL,
+  eligible_sector_count INT NOT NULL DEFAULT 0, skipped_sector_count INT NOT NULL DEFAULT 0,
+  error_summary TEXT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (run_id), KEY idx_run_lookup (as_of_date,sector_level,model_version,source_stage,status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE sector_rotation_sector_daily_snapshot (
+  as_of_date DATE NOT NULL, sector_level TINYINT NOT NULL, sector_name VARCHAR(128) NOT NULL,
+  model_version VARCHAR(32) NOT NULL, source_stage VARCHAR(32) NOT NULL, run_id CHAR(36) NOT NULL,
+  data_source VARCHAR(32) NOT NULL, source_observed_at DATETIME NULL,
+  coverage_status VARCHAR(16) NOT NULL, membership_asof_mode VARCHAR(32) NOT NULL,
+  coverage_ratio DECIMAL(18,8) NULL,
+  rs_5 DECIMAL(18,8) NULL, rs_20 DECIMAL(18,8) NULL, rs_60 DECIMAL(18,8) NULL,
+  distance_ma20 DECIMAL(18,8) NULL, distance_ma60 DECIMAL(18,8) NULL,
+  ma20_slope DECIMAL(18,8) NULL, rs20_accel DECIMAL(18,8) NULL,
+  ma20_accel DECIMAL(18,8) NULL, macd_hist_delta DECIMAL(18,8) NULL,
+  rvol_5_20 DECIMAL(18,8) NULL, share_impulse DECIMAL(18,8) NULL,
+  breadth_up DECIMAL(18,8) NULL, breadth_above_ma20 DECIMAL(18,8) NULL,
+  breadth_new_high_20 DECIMAL(18,8) NULL, breadth_rvol DECIMAL(18,8) NULL,
+  score_eligible TINYINT(1) NOT NULL DEFAULT 0,
+  trend_level_score DECIMAL(18,8) NULL, velocity_score DECIMAL(18,8) NULL,
+  acceleration_score DECIMAL(18,8) NULL, volume_score DECIMAL(18,8) NULL,
+  participation_score DECIMAL(18,8) NULL, base_score DECIMAL(18,8) NULL,
+  composite_score DECIMAL(18,8) NULL, composite_rank INT NULL,
+  phase_raw VARCHAR(32) NULL, phase_confirmed VARCHAR(32) NULL, phase_age INT NULL,
+  phase_changed TINYINT(1) NULL, phase_confidence DECIMAL(18,8) NULL,
+  rank_change_1d DECIMAL(18,8) NULL, rank_change_5d DECIMAL(18,8) NULL, top10_days_20 INT NULL,
+  lifecycle_state VARCHAR(32) NULL, lifecycle_action VARCHAR(32) NULL,
+  lifecycle_position_multiplier DECIMAL(18,8) NULL, lifecycle_reason VARCHAR(128) NULL,
+  lifecycle_changed TINYINT(1) NULL, lifecycle_age INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_snapshot (as_of_date,sector_level,sector_name,model_version,source_stage),
+  KEY idx_snapshot_run (run_id), KEY idx_snapshot_history (sector_name,sector_level,model_version,source_stage,as_of_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

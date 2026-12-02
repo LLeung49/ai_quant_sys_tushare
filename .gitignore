@@ -16,3 +16,6 @@ cache/
 logs/
 outputs/
 *.log
+
+# Local reset snapshot; never commit or distribute
+.restart-backups/

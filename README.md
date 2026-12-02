@@ -1,81 +1,169 @@
 # ai_quant_sys_tushare
 
-独立量化研究工程，已具备有限范围行情准备与形态雷达离线验证闭环。完整需求见 [任务书](docs/PROJECT_BRIEF.md)，
-实际限制和下次入口见 [状态](docs/STATUS.md)。原 docs/init 文件完整保留。
+按原子能力从固定旧版迁移。C01–C04 的行情采集、每日增量和两个扫描器已分别完成功能与安全验收；目标日的来源和扫描覆盖仍可能是 `partial`。当前进度与证据以 [STATUS](docs/STATUS.md) 和各切片验收记录为准。C15 的统一每日编排入口尚未交付。
 
-Mac arm64 已验证 Python 3.11.15。安装 uv 后：
+本地分支reinit/legacy-akshare-baseline，未配置远端、未提交。后续仍按[路线图](docs/raw-materials/README.md)逐卡实施，不恢复旧M02/qs平台。
 
-```sh
-uv sync --frozen --extra api
-.venv/bin/quant-sys config-check
+## 离线验证
+
+Python3.11.5至3.11.x，依赖锁已生成：
+
+```bash
+uv sync --frozen
 .venv/bin/pytest -q
 .venv/bin/ruff check src tests
 .venv/bin/ruff format --check src tests
-.venv/bin/uvicorn quant_sys.api:app --host 127.0.0.1 --port 8000
-# 另一终端
-curl http://127.0.0.1:8000/health
+.venv/bin/python 'src/data_ingestion/8-原始行情与复权数据采集.py' --help
 ```
 
-健康响应 `{"status":"ok","mode":"offline"}` 只证明应用存活。
-核心无第三方运行依赖；API 服务需 api extra；开发工具通过默认 dev 组安装。
-`uv.lock` 锁定全部已声明依赖。首次安装需网络或完整缓存，本轮离线安装补救细节见 STATUS。
+默认禁止测试访问外部网络/真实DB；真实测试未开启时为deselected/NOT_RUN，不计PASS。完整操作见[C01验证指南](specs/001-collect-market-bars/quickstart.md)。
 
-配置读取环境变量，不自动加载 .env。可用 `uv run --env-file .env --no-sync quant-sys config-check`
-显式加载被忽略的本地配置。`.env.example` 无凭据；无需 token 即可验证 M0。
-`config-check` 无效配置退出1，离线凭据缺失允许退出0；`--require-live` 缺凭据退出1。
-仅校验配置状态，不验证接口权限或数据库连通性。第三方端点并非官方保证。
-不要输入已泄露旧 token；新 token 仅本地注入，不发到聊天或日志。
+## MySQL正式库、测试库与临时对照库
 
-前端位于 web，React/TypeScript/Vite 占位。使用 Node 22.12+（本机26.0.0）运行 `cd web && npm ci && npm run build`。
-React19.2.5/TypeScript5.9.3/Vite7.3.2 精确锁定于 package-lock.json，已通过安装与构建；业务尚未迁移。
-TA-Lib 已通过 uv 锁定并在本机运行；本机 MySQL 和有限端点验证范围见 STATUS。完整扫描与真实数据端到端仍未验收，回测依赖尚未安装。
-本项目未创建远程、push、部署或执行全量历史下载；有限真实样本范围见 STATUS。
+| 数据库 | 用途 | 生命周期 |
+| --- | --- | --- |
+| `ai_quant_sys_tushare` | TuShare正式业务库，供后续所有切片复用 | 长期使用；已有库和数据保留 |
+| `ai_quant_sys_tushare_test` | 自动化集成测试，验证结构/精度/事务 | 只放测试数据，与正式库隔离 |
+| `ai_quant_sys_tushare_akshare_baseline` | AKShare迁移基线对照 | 迁移期间临时保留，不是日常运行依赖 |
 
-项目文档： [调研](docs/IndustryResearch.md) → [需求](docs/DemandAnalysis.md) → [技术方案](docs/TechnicalSolution.md) → [实施指引](docs/AiProgrammingGuide.md)。
+正式库和测试库不按切片编号或执行日期命名，不为后续切片再建一套库。正式库若已存在就复用，不能清空或删除已有行情/qs表。
 
-M1 已增加股票日线首切片：受控HTTPX请求、raw行情归一化和覆盖报告。
-安装数据依赖 `uv sync --frozen --extra api --extra data`；
-运行 `.venv/bin/pytest tests/test_stock_slice.py -q` 验证完整离线调用链。
-接口与当前边界见 [M1 股票切片](docs/M1_STOCK_SLICE.md)。
-真实端点的有限小样本证据、未确认权限和单位边界见 [TuShare 能力报告](docs/TUSHARE_CAPABILITY_REPORT.md)；它不代表历史回补或全市场验收。
+2026-11-17已实测连接与授权身份`quant_app@localhost`，并完成三个目标库的权限复核。正式库与临时对照库有SELECT/INSERT/UPDATE/DELETE/CREATE，测试库另有DROP；本地`.env`记录实际账号及凭据，默认目标已设正式库。源数据/运行摘要不会输出凭据。
 
-数据层离线演示：`.venv/bin/quant-sys data-demo`。该命令在临时 SQLite 数据库中构造合成
-raw/因子，发布 raw/qfq/hfq，读取三轨窗口后删除临时库；不访问 TuShare 或用户数据库。
-离线实现、接口依据、局限与 MySQL 草案见 [数据层说明](docs/DATA_LAYER_IMPLEMENTATION.md)。
-MySQL 8.4 的 DB-API 适配位于 `storage_mysql.py`；`mysql` extra 锁定 PyMySQL 1.2.3，且已在独立
-本地开发库验证检查点、发布、读取和回退。默认测试不会连接数据库；仅在本机显式运行：
+以下是管理员环境准备语句，本机已由用户执行并核验通过，保留供重建环境使用。正式库已有数据应保留；授权不涉及旧项目数据库。
 
-```sh
-QUANT_SYS_RUN_MYSQL_INTEGRATION=1 uv run --env-file .env --no-sync pytest tests/test_mysql_integration.py -q
+```sql
+CREATE DATABASE IF NOT EXISTS ai_quant_sys_tushare CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS ai_quant_sys_tushare_test CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS ai_quant_sys_tushare_akshare_baseline CHARACTER SET utf8mb4;
+
+-- 三个库的查询、插入、更新、删除权限。
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON ai_quant_sys_tushare.* TO 'quant_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON ai_quant_sys_tushare_test.* TO 'quant_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON ai_quant_sys_tushare_akshare_baseline.* TO 'quant_app'@'localhost';
+
+-- 以下是建表/结构验收另需的权限；与上面的数据操作权限分开授予。
+GRANT SELECT, INSERT, UPDATE, CREATE
+  ON ai_quant_sys_tushare.* TO 'quant_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, CREATE
+  ON ai_quant_sys_tushare_akshare_baseline.* TO 'quant_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, CREATE, DROP
+  ON ai_quant_sys_tushare_test.* TO 'quant_app'@'localhost';
 ```
 
-该测试写入随机 scope 并在 `finally` 清理；只能针对 `DATABASE_URL` 指向的独立项目开发库运行，绝不能指向旧库或生产库。
+当前MySQL结构/事务测试要求测试库为空；只在该显式空测试库创建并清理自己创建的三表，不删除未知存量。正式库和临时对照库都不允许测试清理；同名行情表已存在时先核对，不能自动ALTER/DROP/TRUNCATE。三表完整结构见[SQL](sql/001_market_daily_tables.mysql.sql)和[字段字典](docs/DATA_DICTIONARY.md)。
 
-## 有限行情与扫描入口
+通过环境变量或被忽略的项目本地`.env`设置DATABASE_URL，支持mysql://和mysql+pymysql://。日常TuShare指向正式库，自动化MySQL测试指向测试库，AKShare基线指向临时对照库；连接前校验完整库名，不接受任意前缀匹配，不再拼接切片编号或provider作为库名。不复制旧.env；不把连接串写在命令行或提交。
 
-先安装所需 extra，配置 `.env` 并确认数据库为独立项目开发库。以下是有限样本，不代表全市场；`prepare-market` 的显式有限范围最多 10 只证券、最多 365 天，依赖真实交易日历及接口权限。日常本地名单不受 10 只限制，但性能和全市场能力未验收。当前尚无上市/停牌覆盖证据时，即使保存了可用行情也会报告 `partial` 并以退出码 2 提醒不能声称完整。日常更新可以不传代码，使用独立保存的证券名单，并默认回看 10 个自然日；`--retry-missing` 仅补持久化缺口。名单记录观察日期，不能用于观察日期之前的历史目标日；名单与覆盖完整性仍未验收。
+## 有限真实A基线
 
-```sh
-uv sync --frozen --extra api --extra data --extra mysql
-# 按需刷新当前证券资料；这不是历史行情下载
-uv run --env-file .env --no-sync quant-sys refresh-universe --asset-type a_share
-uv run --env-file .env --no-sync quant-sys refresh-universe --asset-type exchange_etf
-uv run --env-file .env --no-sync quant-sys prepare-market \
-  --asset-type a_share --code 600000.SH --start 2025-05-01 --date 2025-10-30
-uv run --env-file .env --no-sync python 'src/pattern_detection/9-形态选股雷达.py' \
-  --date 2025-10-30 --stock 600000.SH --name '600000.SH=浦发银行'
-uv run --env-file .env --no-sync python 'src/pattern_detection/10-MACD全市场扫描选股.py' \
-  --date 2025-10-30 --stock 600000.SH --name '600000.SH=浦发银行'
+以下两日命令记录 C01 初始验证过程。现在临时对照库和正式库均已有五年样本；不要用短窗口覆盖已有长历史：TuShare 保护会拒绝不完整重投影，旧 AKShare 入口可能将不同窗口的复权结果混在一起。要继续刷新五年样本，请使用下面的 C02 入口。
+
+先将安全DATABASE_URL指向`ai_quant_sys_tushare_akshare_baseline`，按SQL核对/准备三表；明确打开网络与写库开关：
+
+```bash
+C01_RUN_MYSQL=1 C01_RUN_AKSHARE=1 .venv/bin/python 'src/data_ingestion/8-原始行情与复权数据采集.py' --provider akshare --stock-code 600519.SH --start-date 2026-09-17 --end-date 2026-09-18 --workers 1
+C01_RUN_MYSQL=1 C01_RUN_AKSHARE=1 .venv/bin/python 'src/data_ingestion/8-原始行情与复权数据采集.py' --provider akshare --stock-code 510300.SH --start-date 2026-09-17 --end-date 2026-09-18 --workers 1
 ```
 
-两个扫描入口也可以省略日期和证券代码：此时读取本地已有范围及最新数据日期，不代表全市场。准备数据时会尝试获取并记录证券名称；仅当名称在目标日或之前已观察到时，扫描入口才自动使用它。历史扫描如无可用名称，需要使用 `--name` 指定；名称用于旧版 ST 过滤，不能用代码代替。名单完整性、全市场日常效率及历史状态尚未验收。CSV 写入本地 `outputs`。供应商授权、ETF 单位/历史范围和复权历史修订仍需单独验证。
+`--dry-run`仍真实取数但不写库。必须显式代码/日期，≤10只、含首尾≤365自然日、workers1–2。成功才退出0，失败1、参数错误或pending2；空响应不是停牌。生产执行入口使用安全包装；保留旧main仅作原回归，不是支持的日常入口。
 
-B02 形态雷达已完成有限范围开发验收，见 [验收报告](docs/reports/B02-acceptance-report.md)。它只读取本地已准备行情，不触发 TuShare 请求：最多读取 120 根，至少需要 60 根，最后日期和复权锚点须匹配目标日。上面的准备范围为预热留出了空间，实际可用根数仍由交易日及数据完整性决定；仅更新最近 10 天不能替代首次窗口准备。
+## 有限真实TuShare采集
 
-终端按股票、ETF/基金分别显示双重共振、底背离、看涨形态及统计；单信号组仅显示前 30 项，统计包含全部命中。候选 CSV 保留旧版 14 列、UTF-8 BOM、A/B/C 分级和排序。ST/st 字符串、±9.9% 等是继承的旧筛选规则，不是官方证券状态或涨跌停判定。无命中与行情不足分开报告；有可扫描证券时退出 0，全部不可扫描或数据库/输出失败时退出 1，参数格式错误退出 2。没有候选时不新建 CSV，也不删除历史同日文件，应以本次输出路径为准。
+安全本地配置中设置`TUSHARE_TOKEN`和HTTPS的`TUSHARE_API_URL`；实际值只放环境变量或忽略的`.env`。DATABASE_URL默认指向正式库`ai_quant_sys_tushare`。已验收的两日样本命令：
 
-默认省略代码只扫描本地已准备范围。名称缺失须提供有依据的 `--name`，不会用代码冒充名称。B03 MACD 扫描仍待独立切片验收；以上兼容入口存在不代表其整卡已交付。复现 B02 无凭据验证：
-
-```sh
-.venv/bin/pytest -q tests/test_pattern_radar.py tests/test_pattern_radar_cli.py
+```bash
+C01_RUN_MYSQL=1 C01_RUN_TUSHARE=1 .venv/bin/python 'src/data_ingestion/8-原始行情与复权数据采集.py' --provider tushare --stock-code 600519.SH --start-date 2026-09-17 --end-date 2026-09-18 --workers 1
+C01_RUN_MYSQL=1 C01_RUN_TUSHARE=1 .venv/bin/python 'src/data_ingestion/8-原始行情与复权数据采集.py' --provider tushare --etf-code 510300.SH --start-date 2026-09-17 --end-date 2026-09-18 --workers 1
 ```
+
+股票由stk_factor_pro直接取得三轨；ETF在当前没有已验证成品三轨接口的边界内用fund_daily/fund_adj适配。量手、额元，Decimal精度按旧表契约；逐证券摘要记录实际接口、来源基准及抓取时间。股票静态源基准未知为NULL，不是指定日点时历史；ETF基准为目标日。三表是最新可用快照，不提供任意历史版本恢复。
+
+同证券三轨事务写入；失败保留该证券已有数据，其他证券可成功，整轮报告partial/failed。股票新快照须完整覆盖现存窗口，ETF换锚点须完整重投影，历史请求不得覆盖更新目标；否则明确requires_full_reprojection。重复输入不增业务主键，written_rows是驱动影响行数。
+
+A/B两库均已完成600519.SH及510300.SH各两日回读，每表4条、每库12条。来源之间量额精度/后复权口径有差异，报告分列，不能混为同一序列。自动名单、日更和补采的最新实证见 [C02 验收记录](docs/reports/C02-market-update-acceptance.md)。
+
+
+四初始文档及任务书说明范围；备份`.restart-backups/`只保留为本地历史，凭据/行情输出不提交，不自动push/部署或全量历史下载。
+
+## C02 自动名单、增量与补采
+
+C02 可在安全配置下查询名单、交易日历和已有三表，生成逐证券计划；默认预览，不写数据库。以下是旧有限样本示例，当前全名单日更命令见下文：
+
+```bash
+PYTHONPATH=src .venv/bin/python -m data_ingestion.market_update --provider tushare --target-date 2026-09-18 --start-date 2026-09-17 --stock-code 600519.SH --etf-code 510300.SH
+```
+
+不指定证券时预览当前股票/ETF名单；默认窗口为最近5个自然年，报告写入 `outputs/`。当前名单回看历史日期不代表历史时点完整名单。预览中 `pending` 表示缺口或需要刷新，不能当作采集成功。
+
+显式加 `--execute` 才会写入；指定证券时限最多10只，TuShare 写正式库、AKShare 写临时对照库。TuShare 自动名单支持每日增量；已具备必要历史的证券可增量更新，缺失或异常证券逐只保旧并报告。2026-11-23 的完整自动执行对目标日 2026-11-19 观察 7,324 只，三轨各有 7,291 只，7 只确认停牌、26 只待处理、0 只失败，报告仍为 `partial`；详见 [C02 验收记录](docs/reports/C02-market-update-acceptance.md)。TuShare 长窗口在单次结果安全上限内完整刷新：股票及 ETF 最多 3650 个自然日，ETF 复权因子单次达到 2000 行时会拒绝拆页；超限或响应异常则保旧并标记待处理。股票静态复权源基准未知，不能当点时回测数据。
+
+已核实来源价格修订时，可对明确列出的最多 10 只证券同时使用 `--execute --force-full-refresh`，从已有最早日期完整重刷三轨并记录审计；该选项拒绝自动名单和预览范围，不应作为普通日更开关。
+
+TuShare 执行使用 `outputs/market_update_*.json` 记录每只证券的请求范围、权益刷新原因及历史对账状态；请保留报告。信号正常的已入库证券可按新增交易日获取，发现权益事件或因子变化时完整刷新该证券已有窗口。计划按约 20 个交易日分批核对历史，报告丢失或损坏会重新排队；这一周期的全市场耗时和接口额度尚未验证，两次对账之间可能暂时发现不了供应商的历史修订。通过 Python 直接调用且不提供报告目录时继续使用完整窗口保护，不启用报告驱动的增量路径。
+
+### C02 日更监控
+
+日更日志可用现有监控工具查看，日期应与实际运行的目标日一致：
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/monitor_c02_daily.py --target-date 2026-12-01 --watch
+```
+
+进度数量不能代替日更报告和三轨覆盖核对。请求间隔保护覆盖本工作区中通过 `TushareTransport` 发出的请求，其他工作区或设备不共享此锁；发生限流时按现有机制退避。
+
+## C03 形态雷达
+
+雷达从项目库的 `trade_stock_daily_qfq` 读取行情，并复用 C02 自动名单更新生成的 `data/market_universe/` 同交易日快照；它不在扫描时请求 TuShare。名称缺失时显示代码，脚本会提示其中股票的 ST 状态未核实。名单保存后会清理超过 30 天的旧快照并保护最新文件；读取和清理通过工作区锁协调。名单基础检查通过且逐证券无阻断问题时可返回 `complete`；无近期比较基线、名单异常或行情缺失等情况返回 `partial`，脚本以非零退出。基础检查不证明历史时点名单完整；历史 CSV 不表示本次有新结果。
+
+雷达会展示名单观察时间与完整性标记，拒绝使用扫描窗口中校验状态不是 `valid` 的行情行。对 2026-11-19 确认的 20 个待上市代码，有效期截至该日；数据源提供上市日期时以实际日期为准。该有限例外不是持续名单完整性证明。每日名单分别检查沪深北股票和沪深 ETF 与最近 30 天内有效观察的数量及代码留存；首次缺少基线、任一组为空、数量变化超过 20% 或基线代码留存低于 80% 时不判通过。每日运行报告写入 `outputs/pattern_radar_*.json`，包含检查明细与逐证券跳过、失败原因。旧 `run_radar` 函数保留作旧逻辑对照，不具备现行雷达质量门禁。
+
+项目 `.venv` 已按锁文件安装 TA-Lib；可从项目根目录运行：
+
+```bash
+PYTHONPATH=src .venv/bin/python 'src/pattern_detection/9-形态选股雷达.py'
+```
+
+运行依赖本地安全数据库配置、已有 qfq 数据和同目标日的名单快照。脚本默认扫描 qfq 表的最新日期；2026-11-19 全名单实跑的功能验收与数据缺口见 [C03 验收记录](docs/reports/C03-pattern-radar-acceptance.md)。此入口已在 macOS 验证，Windows 兼容性尚未验证。
+
+C03 在交互式终端的 stderr 使用单个 `tqdm` 进度条；重定向或后台运行时改为低频 `radar_progress` 文本快照（启动、每 100 只或 60 秒、结束）。stdout 不再逐代码展开跳过和失败清单，只输出按原因聚合的计数；完整逐证券原因仍保存在 `outputs/pattern_radar_*.json`。进度达到 100% 只表示所选证券均已产生 scanned、skipped 或 failed 终态，不会把 `partial`、名单完整性或行情覆盖误报为业务通过。该显示变化只对修改后新启动的 C03 进程生效。
+
+## C04 MACD 全市场扫描
+
+正式入口为 `src/pattern_detection/10-MACD全市场扫描选股.py` 中的 `scan_macd_market(MacdScannerRequest(...))`；直接执行脚本时以 qfq 表最新日期和该日观察名单扫描，`partial` / `failed` 会以非零退出。股票按交易日批量读取 TuShare `stk_factor_pro` 前复权 DIF、DEA、柱值并逐证券核对同日 qfq 收盘价；ETF 使用已入库 qfq 收盘价按旧 TA-Lib MACD(12,26,9) 计算。两类均沿用旧 SMA20 量比、金叉和 CSV 字段，质量无效或指标缺失会记录原因，不把缺数算作未命中。
+
+本轮 JSON 报告写入 `outputs/macd_scanner_<目标日>_<随机标识>.json`，包含数量守恒、逐证券跳过/失败原因与实际行情/指标来源；有命中的类别才生成对应 14 列 UTF-8 BOM CSV。输出名单是观察范围；即便状态为 `complete`，显式有限范围也不代表全市场完整。旧 `run_macd_pool_scanner` 仍保留用于旧算法对照，但不具备正式入口的质量门禁。验证命令和实际限制见 [C04 验证说明](specs/004-run-macd-scanner/quickstart.md)及[验收记录](docs/reports/C04-macd-scanner-acceptance.md)。
+
+交互式终端的 C04 入口在 stderr 使用单个 `tqdm` 进度条；重定向或后台运行时输出低频 `macd_progress` 快照（启动、每 100 只或 60 秒、结束）。stdout 仍只保留最终业务摘要，逐证券原因继续写入 JSON。进度达到 100% 只表示每只证券已有终态，不代表名单、行情或指标覆盖完整；该显示只对修改后新启动的进程生效。
+
+## C05/C06 申万行业操作
+
+C05 操作者入口要求显式目标日和至少一个行业代码；每个行业代码重复传入一次，只同步指定有限范围，不提供隐式全目录运行：
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/sync_c05_industry_members.py --as-of-date 2026-11-19 --industry-code 801016.SI --industry-code 801017.SI
+```
+
+进度只写 stderr，业务结果以 stdout JSON 和进程退出码为准。C05 进度表示行业源数据已收集并校验；它达到 100% 不代表数据库事务提交成功、成员历史完整或 C07 已就绪。执行 C06-M01 窗口回填时，现有 `scripts/backfill_c06_sector_windows.py --execute` 也将进度写入 stderr，原 JSON 摘要仍留在 stdout；窗口缺口与 readiness 仍以原 JSON 结果为准。
+
+## 手动每日行情同步与两套扫描
+
+截至 **2026-11-24 20:34 CST** 的正式库只读查询，raw/qfq/bfq 三表的最新日期均为 **2026-11-19**，当日各有 7,291 只；2026-11-20 及之后尚无入库行。以下命令在项目根目录运行，使用被忽略的本地 `.env` 或环境变量中的正式库 `DATABASE_URL`、`TUSHARE_TOKEN` 和 HTTPS `TUSHARE_API_URL`，不要将凭据写进命令。当前没有正在运行的本项目采集/扫描进程（同一时间点的本机进程检查）；开始前仍应自行确认没有其他终端正在运行同一任务。
+
+目前没有 C15 的统一每日入口。**按交易日顺序分别执行 C02，再运行 C03、C04**；下面三个日期用于补齐本机已落后的 11 月 20、23、24 日。每条同步命令都会刷新名单并写项目正式库，不能并发执行。之后日常只需将 `--target-date` 换成新的已收盘交易日执行一轮。
+
+C02 在交互式终端的 stderr 使用单行 `tqdm` 进度条；重定向或后台运行时改为低频 `daily_progress` 文本快照（启动、每 100 只或 60 秒、结束），不会再逐证券打印开始/结束两行。stdout 仍只保留最终 JSON，逐证券结果和业务是否通过仍以 `outputs/market_update_*.json` 报告为准；进度达到 100% 只表示循环结束，不代表全市场验收通过。此改动只对修改后新启动的进程生效，不会热更新已经运行的同步任务。
+
+```bash
+PYTHONPATH=src .venv/bin/python -m data_ingestion.market_update --provider tushare --target-date 2026-11-20 --execute
+PYTHONPATH=src .venv/bin/python -m data_ingestion.market_update --provider tushare --target-date 2026-11-23 --execute
+PYTHONPATH=src .venv/bin/python -m data_ingestion.market_update --provider tushare --target-date 2026-11-24 --execute
+
+PYTHONPATH=src .venv/bin/python 'src/pattern_detection/9-形态选股雷达.py'
+PYTHONPATH=src .venv/bin/python 'src/pattern_detection/10-MACD全市场扫描选股.py'
+```
+
+两套扫描器的脚本入口都取 **qfq 表当前最大交易日**；因此最后一条日更运行后，应先查看其 `outputs/market_update_<目标日>_*.json`，确认目标日确实已有行情与同日 `data/market_universe/` 名单，再执行扫描，避免误扫旧日期。C03 报告位于 `outputs/pattern_radar_<目标日>_*.json`，C04 报告位于 `outputs/macd_scanner_<目标日>_*.json`；逐证券 `pending`、跳过和失败要从报告核对。C02 有任何未就绪证券时可能以退出码 **2** 结束，C03/C04 结果为 `partial` 时以退出码 **1** 结束；这不抹去已成功入库或生成的候选，但也不能当作全市场无缺口。请逐条运行并检查报告，不用 `&&` 串联来判断整个流程成功；若出现全局失败或大量逐只 `failed`，先排查再推进下一交易日。C02 的历史对账和限流退避可能使单日执行较久，不要并发启动另一轮。C04 扫描会向 TuShare 请求股票成品指标，受共享限频约束；两套扫描未被统一入口自动触发，也未配置定时任务。

@@ -1,0 +1,2691 @@
+{
+  "description": "Constructed offline prices and intervals; dates cover the fixed 61-day window. Audit securities are source evidence only, never a blacklist.",
+  "trade_dates": [
+    "2026-08-19",
+    "2026-08-20",
+    "2026-08-21",
+    "2026-08-24",
+    "2026-08-25",
+    "2026-08-26",
+    "2026-08-27",
+    "2026-08-28",
+    "2026-08-31",
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-03",
+    "2026-09-04",
+    "2026-09-07",
+    "2026-09-08",
+    "2026-09-09",
+    "2026-09-10",
+    "2026-09-11",
+    "2026-09-14",
+    "2026-09-15",
+    "2026-09-16",
+    "2026-09-17",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-23",
+    "2026-09-24",
+    "2026-09-28",
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-08",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-13",
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19"
+  ],
+  "previous_trade_date": "2026-08-18",
+  "catalog": [
+    {
+      "industry_code": "801010.SI",
+      "industry_name": "测试一级",
+      "industry_level": 1,
+      "parent_code": null
+    },
+    {
+      "industry_code": "801011.SI",
+      "industry_name": "测试二级A",
+      "industry_level": 2,
+      "parent_code": "801010.SI"
+    },
+    {
+      "industry_code": "801012.SI",
+      "industry_name": "测试二级B",
+      "industry_level": 2,
+      "parent_code": "801010.SI"
+    }
+  ],
+  "listings": [
+    {
+      "stock_code": "000001.SZ",
+      "list_date": "2026-08-20",
+      "delist_date": "2026-11-13"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "list_date": "2000-01-01",
+      "delist_date": null
+    },
+    {
+      "stock_code": "000003.SZ",
+      "list_date": "2000-01-01",
+      "delist_date": null
+    }
+  ],
+  "membership": [
+    {
+      "stock_code": "000001.SZ",
+      "l1_code": "801010.SI",
+      "l2_code": "801011.SI",
+      "in_date": "2000-01-01",
+      "out_date": null
+    },
+    {
+      "stock_code": "000002.SZ",
+      "l1_code": "801010.SI",
+      "l2_code": "801011.SI",
+      "in_date": "2000-01-01",
+      "out_date": null
+    },
+    {
+      "stock_code": "000003.SZ",
+      "l1_code": "801010.SI",
+      "l2_code": "801011.SI",
+      "in_date": "2000-01-01",
+      "out_date": null
+    },
+    {
+      "stock_code": "000001.SZ",
+      "l1_code": "801010.SI",
+      "l2_code": "801012.SI",
+      "in_date": "2000-01-01",
+      "out_date": "2026-11-10"
+    }
+  ],
+  "qfq": [
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-18",
+      "close_price": "10",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-18",
+      "close_price": "10",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-20",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-20",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-24",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-24",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-25",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-25",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-26",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-26",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-27",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-27",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-08-31",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-08-31",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-01",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-01",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-02",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-02",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-03",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-03",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-04",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-04",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-07",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-07",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-08",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-08",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-10",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-10",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-11",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-11",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-14",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-14",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-15",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-15",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-17",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-17",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-18",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-18",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-22",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-22",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-23",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-23",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-24",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-24",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-29",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-29",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-09-30",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-09-30",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-08",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-08",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-12",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-12",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-13",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-13",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-14",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-14",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-15",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-15",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-20",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-20",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-21",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-22",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-22",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-23",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-23",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-26",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-26",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-27",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-27",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-28",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-29",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-29",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-10-30",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-10-30",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-02",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-02",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-03",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-03",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-04",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-04",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-05",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-05",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-06",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-06",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-09",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-10",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-10",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-11",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-11",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-12",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-12",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-13",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-13",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-16",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-17",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-17",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-18",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-18",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000001.SZ",
+      "trade_date": "2026-11-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    },
+    {
+      "stock_code": "000002.SZ",
+      "trade_date": "2026-11-19",
+      "close_price": "11",
+      "volume": "100",
+      "amount": "11000",
+      "rebuild_validation_status": "valid"
+    }
+  ],
+  "expected": [
+    {
+      "trade_date": "2026-08-19",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    },
+    {
+      "trade_date": "2026-08-20",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-21",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-24",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-25",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-26",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-27",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-28",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-08-31",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-01",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-02",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-03",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-04",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-07",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-08",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-09",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-10",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-11",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-14",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-15",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-16",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-17",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-18",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-21",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-22",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-23",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-24",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-28",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-29",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-09-30",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-08",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-09",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-12",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-13",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-14",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-15",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-16",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-19",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-20",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-21",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-22",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-23",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-26",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-27",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-28",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-29",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-10-30",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-02",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-03",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-04",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-05",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-06",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-09",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-10",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-11",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-12",
+      "stock_count": 3,
+      "kline_stock_count": 2
+    },
+    {
+      "trade_date": "2026-11-13",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    },
+    {
+      "trade_date": "2026-11-16",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    },
+    {
+      "trade_date": "2026-11-17",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    },
+    {
+      "trade_date": "2026-11-18",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    },
+    {
+      "trade_date": "2026-11-19",
+      "stock_count": 2,
+      "kline_stock_count": 1
+    }
+  ],
+  "audited_securities": [
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801015.SI",
+      "sector_name": "渔业",
+      "stock_code": "000588.SZ",
+      "local_name": "PT粤金曼(退市)",
+      "vendor_name": "PT粤金曼(退)",
+      "list_status": "D",
+      "list_date": "19960123",
+      "delist_date": "20010615",
+      "stored_in_date": "1996-01-23",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960123",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801015.SI",
+      "sector_name": "渔业",
+      "stock_code": "600275.SH",
+      "local_name": "退市昌鱼(退市)",
+      "vendor_name": "退昌鱼(退)",
+      "list_status": "D",
+      "list_date": "20000810",
+      "delist_date": "20220622",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801015.SI",
+      "sector_name": "渔业",
+      "stock_code": "600709.SH",
+      "local_name": "ST生态(退市)",
+      "vendor_name": "ST生态(退)",
+      "list_status": "D",
+      "list_date": "19960618",
+      "delist_date": "20030523",
+      "stored_in_date": "1996-06-18",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960618",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801053.SI",
+      "sector_name": "贵金属",
+      "stock_code": "600311.SH",
+      "local_name": "*ST荣华(退市)",
+      "vendor_name": "*ST荣华(退)",
+      "list_status": "D",
+      "list_date": "20010626",
+      "delist_date": "20230327",
+      "stored_in_date": "2014-01-02",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20140102",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801053.SI",
+      "sector_name": "贵金属",
+      "stock_code": "600687.SH",
+      "local_name": "退市刚泰(退市)",
+      "vendor_name": "退刚泰(退)",
+      "list_status": "D",
+      "list_date": "19931108",
+      "delist_date": "20210303",
+      "stored_in_date": "2013-07-01",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20130701",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801053.SI",
+      "sector_name": "贵金属",
+      "stock_code": "601028.SH",
+      "local_name": "玉龙股份(退市)",
+      "vendor_name": "玉龙股份(退)",
+      "list_status": "D",
+      "list_date": "20111107",
+      "delist_date": "20250527",
+      "stored_in_date": "2024-07-30",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20240730",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801092.SI",
+      "sector_name": "汽车服务",
+      "stock_code": "000996.SZ",
+      "local_name": "中期退(退市)",
+      "vendor_name": "中期退(退)",
+      "list_status": "D",
+      "list_date": "20000718",
+      "delist_date": "20240628",
+      "stored_in_date": "2000-07-18",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20000718",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801092.SI",
+      "sector_name": "汽车服务",
+      "stock_code": "002684.SZ",
+      "local_name": "猛狮退(退市)",
+      "vendor_name": "猛狮退(退)",
+      "list_status": "D",
+      "list_date": "20120612",
+      "delist_date": "20220627",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801092.SI",
+      "sector_name": "汽车服务",
+      "stock_code": "600297.SH",
+      "local_name": "广汇汽车(退市)",
+      "vendor_name": "广汇汽车(退)",
+      "list_status": "D",
+      "list_date": "20001116",
+      "delist_date": "20240828",
+      "stored_in_date": "2015-07-01",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20150701",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801092.SI",
+      "sector_name": "汽车服务",
+      "stock_code": "601258.SH",
+      "local_name": "*ST庞大(退市)",
+      "vendor_name": "*ST庞大(退)",
+      "list_status": "D",
+      "list_date": "20110428",
+      "delist_date": "20230630",
+      "stored_in_date": "2011-04-15",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20110415",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801111.SI",
+      "sector_name": "白色家电",
+      "stock_code": "000016.SZ",
+      "local_name": "*ST康佳A",
+      "vendor_name": "*ST康佳A",
+      "list_status": "D",
+      "list_date": "19920327",
+      "delist_date": "20261023",
+      "stored_in_date": "2024-07-30",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20240730",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801111.SI",
+      "sector_name": "白色家电",
+      "stock_code": "000418.SZ",
+      "local_name": "小天鹅A(退市)",
+      "vendor_name": "小天鹅A(退)",
+      "list_status": "D",
+      "list_date": "19970328",
+      "delist_date": "20190621",
+      "stored_in_date": "1997-03-28",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19970328",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801111.SI",
+      "sector_name": "白色家电",
+      "stock_code": "000527.SZ",
+      "local_name": "美的电器(退市)",
+      "vendor_name": "美的电器(退)",
+      "list_status": "D",
+      "list_date": "19931112",
+      "delist_date": "20130918",
+      "stored_in_date": "1993-11-12",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19931112",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801111.SI",
+      "sector_name": "白色家电",
+      "stock_code": "600625.SH",
+      "local_name": "PT水仙(退市)",
+      "vendor_name": "PT水仙(退)",
+      "list_status": "D",
+      "list_date": "19930106",
+      "delist_date": "20010423",
+      "stored_in_date": "1993-01-06",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19930106",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801133.SI",
+      "sector_name": "饰品",
+      "stock_code": "000587.SZ",
+      "local_name": "*ST金洲(退市)",
+      "vendor_name": "*ST金洲(退)",
+      "list_status": "D",
+      "list_date": "19960425",
+      "delist_date": "20230403",
+      "stored_in_date": "1996-04-25",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960425",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801133.SI",
+      "sector_name": "饰品",
+      "stock_code": "002731.SZ",
+      "local_name": "*ST萃华",
+      "vendor_name": "萃华退",
+      "list_status": "D",
+      "list_date": "20141104",
+      "delist_date": "20261113",
+      "stored_in_date": "2014-01-24",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20140124",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801133.SI",
+      "sector_name": "饰品",
+      "stock_code": "002740.SZ",
+      "local_name": "*ST爱迪(退市)",
+      "vendor_name": "*ST爱迪(退)",
+      "list_status": "D",
+      "list_date": "20150122",
+      "delist_date": "20240304",
+      "stored_in_date": "2015-01-15",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20150115",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801133.SI",
+      "sector_name": "饰品",
+      "stock_code": "600086.SH",
+      "local_name": "退市金钰(退市)",
+      "vendor_name": "退金钰(退)",
+      "list_status": "D",
+      "list_date": "19970606",
+      "delist_date": "20210317",
+      "stored_in_date": "1997-06-06",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19970606",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "000416.SZ",
+      "local_name": "*ST民控(退市)",
+      "vendor_name": "*ST民控(退)",
+      "list_status": "D",
+      "list_date": "19960719",
+      "delist_date": "20240605",
+      "stored_in_date": "2018-04-20",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180420",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "000616.SZ",
+      "local_name": "*ST海投(退市)",
+      "vendor_name": "*ST海投(退)",
+      "list_status": "D",
+      "list_date": "19961108",
+      "delist_date": "20230823",
+      "stored_in_date": "2022-07-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20220729",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "000666.SZ",
+      "local_name": "经纬纺机(退市)",
+      "vendor_name": "经纬纺机(退)",
+      "list_status": "D",
+      "list_date": "19961210",
+      "delist_date": "20231026",
+      "stored_in_date": "1996-12-10",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19961210",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "300023.SZ",
+      "local_name": "宝德退(退市)",
+      "vendor_name": "宝德退(退)",
+      "list_status": "D",
+      "list_date": "20091030",
+      "delist_date": "20220629",
+      "stored_in_date": "2017-07-07",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170707",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "300309.SZ",
+      "local_name": "吉艾退(退市)",
+      "vendor_name": "吉艾退(退)",
+      "list_status": "D",
+      "list_date": "20120410",
+      "delist_date": "20230530",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "600093.SH",
+      "local_name": "退市易见(退市)",
+      "vendor_name": "退易见(退)",
+      "list_status": "D",
+      "list_date": "19970626",
+      "delist_date": "20220623",
+      "stored_in_date": "1997-06-26",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19970626",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "600139.SH",
+      "local_name": "*ST西源(退市)",
+      "vendor_name": "*ST西源(退)",
+      "list_status": "D",
+      "list_date": "19980225",
+      "delist_date": "20230327",
+      "stored_in_date": "2021-07-30",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20210730",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "600599.SH",
+      "local_name": "退市熊猫(退市)",
+      "vendor_name": "退市熊猫",
+      "list_status": "D",
+      "list_date": "20010828",
+      "delist_date": "20260626",
+      "stored_in_date": "2001-07-31",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20010731",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "600695.SH",
+      "local_name": "退市绿庭(退市)",
+      "vendor_name": "退绿庭(退)",
+      "list_status": "D",
+      "list_date": "19931122",
+      "delist_date": "20220614",
+      "stored_in_date": "1993-11-22",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19931122",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801191.SI",
+      "sector_name": "多元金融",
+      "stock_code": "600705.SH",
+      "local_name": "中航产融(退市)",
+      "vendor_name": "中航产融(退)",
+      "list_status": "D",
+      "list_date": "19960516",
+      "delist_date": "20250527",
+      "stored_in_date": "2013-07-01",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20130701",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801194.SI",
+      "sector_name": "保险Ⅱ",
+      "stock_code": "000627.SZ",
+      "local_name": "*ST天茂(退市)",
+      "vendor_name": "*ST天茂(退)",
+      "list_status": "D",
+      "list_date": "19961112",
+      "delist_date": "20250930",
+      "stored_in_date": "2017-06-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170629",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801194.SI",
+      "sector_name": "保险Ⅱ",
+      "stock_code": "600291.SH",
+      "local_name": "退市西水(退市)",
+      "vendor_name": "退西水(退)",
+      "list_status": "D",
+      "list_date": "20000731",
+      "delist_date": "20220614",
+      "stored_in_date": "2000-07-31",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20000731",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801202.SI",
+      "sector_name": "贸易Ⅱ",
+      "stock_code": "000653.SZ",
+      "local_name": "ST九州(退市)",
+      "vendor_name": "ST九州(退)",
+      "list_status": "D",
+      "list_date": "19961126",
+      "delist_date": "20020913",
+      "stored_in_date": "1996-11-26",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19961126",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801202.SI",
+      "sector_name": "贸易Ⅱ",
+      "stock_code": "600145.SH",
+      "local_name": "退市新亿(退市)",
+      "vendor_name": "退新亿(退)",
+      "list_status": "D",
+      "list_date": "19990923",
+      "delist_date": "20220428",
+      "stored_in_date": "2019-07-24",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20190724",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801202.SI",
+      "sector_name": "贸易Ⅱ",
+      "stock_code": "600608.SH",
+      "local_name": "退市沪科(退市)",
+      "vendor_name": "退市沪科",
+      "list_status": "D",
+      "list_date": "19920327",
+      "delist_date": "20260703",
+      "stored_in_date": "2017-05-19",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170519",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801202.SI",
+      "sector_name": "贸易Ⅱ",
+      "stock_code": "600811.SH",
+      "local_name": "*ST东方(退市)",
+      "vendor_name": "*ST东方(退)",
+      "list_status": "D",
+      "list_date": "19940106",
+      "delist_date": "20250430",
+      "stored_in_date": "2022-07-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20220729",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801202.SI",
+      "sector_name": "贸易Ⅱ",
+      "stock_code": "600870.SH",
+      "local_name": "退市厦华(退市)",
+      "vendor_name": "退厦华(退)",
+      "list_status": "D",
+      "list_date": "19950228",
+      "delist_date": "20220630",
+      "stored_in_date": "2019-07-24",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20190724",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000003.SZ",
+      "local_name": "PT金田A(退市)",
+      "vendor_name": "PT金田A(退)",
+      "list_status": "D",
+      "list_date": "19910703",
+      "delist_date": "20020614",
+      "stored_in_date": "1991-04-15",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19910415",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000015.SZ",
+      "local_name": "PT中浩A(退市)",
+      "vendor_name": "PT中浩A(退)",
+      "list_status": "D",
+      "list_date": "19920625",
+      "delist_date": "20011022",
+      "stored_in_date": "1992-06-25",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19920625",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000038.SZ",
+      "local_name": "大通退(退市)",
+      "vendor_name": "大通退(退)",
+      "list_status": "D",
+      "list_date": "19940808",
+      "delist_date": "20230712",
+      "stored_in_date": "2018-06-19",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180619",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000412.SZ",
+      "local_name": "ST五环(退市)",
+      "vendor_name": "ST五环(退)",
+      "list_status": "D",
+      "list_date": "19960715",
+      "delist_date": "20030919",
+      "stored_in_date": "1996-07-15",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960715",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000556.SZ",
+      "local_name": "PT南洋(退市)",
+      "vendor_name": "PT南洋(退)",
+      "list_status": "D",
+      "list_date": "19940525",
+      "delist_date": "20020529",
+      "stored_in_date": "1994-05-25",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19940525",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000622.SZ",
+      "local_name": "恒立退(退市)",
+      "vendor_name": "恒立退(退)",
+      "list_status": "D",
+      "list_date": "19961107",
+      "delist_date": "20250716",
+      "stored_in_date": "2013-07-01",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20130701",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "000658.SZ",
+      "local_name": "ST海洋(退市)",
+      "vendor_name": "ST海洋(退)",
+      "list_status": "D",
+      "list_date": "19961218",
+      "delist_date": "20020920",
+      "stored_in_date": "1996-12-18",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19961218",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "002018.SZ",
+      "local_name": "华信退(退市)",
+      "vendor_name": "华信退(退)",
+      "list_status": "D",
+      "list_date": "20040713",
+      "delist_date": "20191101",
+      "stored_in_date": "2017-06-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170629",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "300208.SZ",
+      "local_name": "中程退(退市)",
+      "vendor_name": "中程退(退)",
+      "list_status": "D",
+      "list_date": "20110426",
+      "delist_date": "20250721",
+      "stored_in_date": "2011-04-18",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20110418",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600070.SH",
+      "local_name": "*ST富润(退市)",
+      "vendor_name": "*ST富润(退)",
+      "list_status": "D",
+      "list_date": "19970604",
+      "delist_date": "20250430",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600083.SH",
+      "local_name": "*ST博信(退市)",
+      "vendor_name": "*ST博信(退)",
+      "list_status": "D",
+      "list_date": "19970606",
+      "delist_date": "20250305",
+      "stored_in_date": "2011-01-10",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20110110",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600175.SH",
+      "local_name": "退市美都(退市)",
+      "vendor_name": "退美都(退)",
+      "list_status": "D",
+      "list_date": "19990408",
+      "delist_date": "20200814",
+      "stored_in_date": "2017-12-11",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20171211",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600656.SH",
+      "local_name": "退市博元(退市)",
+      "vendor_name": "退博元(退)",
+      "list_status": "D",
+      "list_date": "19901219",
+      "delist_date": "20160513",
+      "stored_in_date": "2011-10-10",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20111010",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600659.SH",
+      "local_name": "*ST花雕(退市)",
+      "vendor_name": "*ST花雕(退)",
+      "list_status": "D",
+      "list_date": "19930528",
+      "delist_date": "20060323",
+      "stored_in_date": "1993-05-28",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19930528",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600669.SH",
+      "local_name": "*ST鞍成(退市)",
+      "vendor_name": "*ST鞍成(退)",
+      "list_status": "D",
+      "list_date": "19930806",
+      "delist_date": "20040915",
+      "stored_in_date": "2006-09-01",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20060901",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600700.SH",
+      "local_name": "*ST数码(退市)",
+      "vendor_name": "*ST数码(退)",
+      "list_status": "D",
+      "list_date": "19960430",
+      "delist_date": "20050920",
+      "stored_in_date": "1996-04-30",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960430",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600701.SH",
+      "local_name": "退市工新(退市)",
+      "vendor_name": "退工新(退)",
+      "list_status": "D",
+      "list_date": "19960528",
+      "delist_date": "20210430",
+      "stored_in_date": "1996-05-28",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19960528",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600747.SH",
+      "local_name": "退市大控(退市)",
+      "vendor_name": "退大控(退)",
+      "list_status": "D",
+      "list_date": "19960916",
+      "delist_date": "20191212",
+      "stored_in_date": "2008-06-02",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20080602",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600766.SH",
+      "local_name": "退市园城(退市)",
+      "vendor_name": "退园城(退)",
+      "list_status": "D",
+      "list_date": "19961028",
+      "delist_date": "20240703",
+      "stored_in_date": "2022-07-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20220729",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801231.SI",
+      "sector_name": "综合Ⅱ",
+      "stock_code": "600878.SH",
+      "local_name": "*ST北科(退市)",
+      "vendor_name": "*ST北科(退)",
+      "list_status": "D",
+      "list_date": "19951013",
+      "delist_date": "20040915",
+      "stored_in_date": "1995-10-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19951013",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "000835.SZ",
+      "local_name": "长动退(退市)",
+      "vendor_name": "长动退(退)",
+      "list_status": "D",
+      "list_date": "19990625",
+      "delist_date": "20220523",
+      "stored_in_date": "2007-07-02",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20070702",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "002113.SZ",
+      "local_name": "*ST天润(退市)",
+      "vendor_name": "*ST天润(退)",
+      "list_status": "D",
+      "list_date": "20070208",
+      "delist_date": "20230811",
+      "stored_in_date": "2017-06-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170629",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "002447.SZ",
+      "local_name": "晨鑫退(退市)",
+      "vendor_name": "晨鑫退(退)",
+      "list_status": "D",
+      "list_date": "20100713",
+      "delist_date": "20220627",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "002464.SZ",
+      "local_name": "众应退(退市)",
+      "vendor_name": "众应退(退)",
+      "list_status": "D",
+      "list_date": "20100831",
+      "delist_date": "20220628",
+      "stored_in_date": "2017-06-29",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20170629",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "002619.SZ",
+      "local_name": "*ST艾格(退市)",
+      "vendor_name": "*ST艾格(退)",
+      "list_status": "D",
+      "list_date": "20110929",
+      "delist_date": "20220428",
+      "stored_in_date": "2021-07-30",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20210730",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "600634.SH",
+      "local_name": "退市富控(退市)",
+      "vendor_name": "退富控(退)",
+      "list_status": "D",
+      "list_date": "19930304",
+      "delist_date": "20210721",
+      "stored_in_date": "2018-07-13",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20180713",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801764.SI",
+      "sector_name": "游戏Ⅱ",
+      "stock_code": "600652.SH",
+      "local_name": "退市游久(退市)",
+      "vendor_name": "退游久(退)",
+      "list_status": "D",
+      "list_date": "19901219",
+      "delist_date": "20220621",
+      "stored_in_date": "2011-01-10",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20110110",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801767.SI",
+      "sector_name": "数字媒体",
+      "stock_code": "000621.SZ",
+      "local_name": "*ST比特(退市)",
+      "vendor_name": "*ST比特(退)",
+      "list_status": "D",
+      "list_date": "19961105",
+      "delist_date": "20040927",
+      "stored_in_date": "1996-11-05",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19961105",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801767.SI",
+      "sector_name": "数字媒体",
+      "stock_code": "300104.SZ",
+      "local_name": "乐视退(退市)",
+      "vendor_name": "乐视退(退)",
+      "list_status": "D",
+      "list_date": "20100812",
+      "delist_date": "20200721",
+      "stored_in_date": "2011-10-10",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20111010",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801767.SI",
+      "sector_name": "数字媒体",
+      "stock_code": "300431.SZ",
+      "local_name": "暴风退(退市)",
+      "vendor_name": "暴风退(退)",
+      "list_status": "D",
+      "list_date": "20150324",
+      "delist_date": "20201110",
+      "stored_in_date": "2015-03-09",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "20150309",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    },
+    {
+      "target_date": "2026-11-19",
+      "sector_code": "801767.SI",
+      "sector_name": "数字媒体",
+      "stock_code": "600646.SH",
+      "local_name": "ST国嘉(退市)",
+      "vendor_name": "ST国嘉(退)",
+      "list_status": "D",
+      "list_date": "19930504",
+      "delist_date": "20030922",
+      "stored_in_date": "1993-05-04",
+      "stored_out_date": "",
+      "source_is_new": "Y",
+      "source_in_date": "19930504",
+      "source_out_date": "",
+      "source_member_observed_at": "2026-11-25T12:36:04.075641+00:00",
+      "qfq_history_rows": "0",
+      "assessment": "delisted_on_or_before_target"
+    }
+  ]
+}

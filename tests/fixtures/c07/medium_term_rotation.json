@@ -1,0 +1,1 @@
+{"model_version":"v1","min_cross_section":20,"min_coverage_ratio":0.8,"weights":{"trend_level_score":0.45,"velocity_score":0.25,"acceleration_score":0.15,"participation_score":0.15},"phase_enter_threshold":0.25,"phase_hold_threshold":0.1,"score_minimum_weight":0.6,"target_date":"2026-11-19","member_total":23,"member_with_price":22}

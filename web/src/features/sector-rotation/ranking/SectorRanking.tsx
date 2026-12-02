@@ -1,0 +1,2 @@
+import type {SectorPoint} from "../api";import {lifecycleLabel} from "../lifecycle/derive";
+export function SectorRanking({rows}:{rows:SectorPoint[]}){const ranked=rows.filter(x=>x.score_eligible).sort((a,b)=>(a.composite_rank??999)-(b.composite_rank??999));if(!ranked.length)return <p>数据不足，当前日期不能生成中期排名。</p>;return <ol>{ranked.map(x=><li key={x.sector_name}><b>{x.sector_name}</b> {x.composite_score?.toFixed(2)} · {x.phase_confirmed??"阶段不可用"} · {lifecycleLabel(x.lifecycle_state)}</li>)}</ol>}
