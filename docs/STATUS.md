@@ -2052,3 +2052,5 @@ C07 发现并修复 loader 未要求行业最后一行属于目标日的缺陷�
 清理后实际验证：默认离线 **678 passed、56 deselected、1 warning**；Web build 通过；全仓 Ruff 仅剩固定旧版 `sector_index_builder.py` 的3个F401，旧源码保持原样。暂存源码/配置的 `git diff --cached --check` 通过；Markdown 中既有大量行尾双空格用于换行，完整暂存检查会报告这些行，未批量改写模板/历史文档。`.env`、outputs、data、备份及本地 `.handoff` 未暂存；C08业务尚未开发。
 
 本地里程碑已快进合入 main，main 上复跑离线 678 passed、56 deselected，Web build 通过；指定 GitHub 远端已配置为 origin。首次 HTTPS push 失败：当前 Git 无 GitHub 用户认证（`could not read Username`），`gh auth status` 也未登录，SSH agent 无身份；远端 main 尚未推送。需要完成本机 GitHub 登录后重试 `git push -u origin main`。
+
+2026-12-02 补充：用户完成 GitHub 登录后，`main` 里程碑已成功推送至指定 `origin`，并通过远端 refs/heads/main 回查一致；此前的认证阻碍已解除。`.handoff/` 仍是未跟踪的本地交接材料，未推送。
