@@ -1,6 +1,7 @@
 """Parameterized reads for succeeded medium-term snapshots."""
 
 from data_ingestion.db_config import execute_query
+from ..data_loader import _require_source_database
 
 
 class SectorRotationRepository:
@@ -53,3 +54,37 @@ class SectorRotationRepository:
 
 
 factory = SectorRotationRepository
+
+
+class ShortTermRepository:
+    """Only published rows attached to successful short-term runs."""
+
+    def available_dates(self, level, version, source):
+        _require_source_database(source)
+        rows = execute_query(
+            "SELECT DISTINCT s.as_of_date FROM sector_rotation_short_term_daily_snapshot s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s ORDER BY s.as_of_date DESC",
+            ("succeeded", level, version, source),
+        )
+        return [str(row["as_of_date"]) for row in rows]
+
+    def snapshot(self, target, level, version, source):
+        _require_source_database(source)
+        return list(
+            execute_query(
+                "SELECT s.*,r.source_max_trade_date,r.skipped_sector_count AS run_skipped_sector_count FROM sector_rotation_short_term_daily_snapshot s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.as_of_date=%s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s ORDER BY s.short_term_composite_rank IS NULL,s.short_term_composite_rank,s.sector_name",
+                ("succeeded", target, level, version, source),
+            )
+        )
+
+    def history(self, names, start, end, level, version, source):
+        _require_source_database(source)
+        marks = ",".join(["%s"] * len(names))
+        return list(
+            execute_query(
+                f"SELECT s.*,r.source_max_trade_date,r.skipped_sector_count AS run_skipped_sector_count FROM sector_rotation_short_term_daily_snapshot s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.as_of_date BETWEEN %s AND %s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s AND s.sector_name IN ({marks}) ORDER BY s.as_of_date,s.sector_name",
+                ("succeeded", start, end, level, version, source, *names),
+            )
+        )
+
+
+short_term_factory = ShortTermRepository
