@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 
 from . import repository
 
@@ -19,6 +20,25 @@ def value_error(_request: Request, error: ValueError):
         content={
             "error": {
                 "code": str(error),
+                "message": "请求参数不合法",
+                "details": None,
+                "request_id": str(uuid4()),
+            }
+        },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error(request: Request, error: RequestValidationError):
+    if not request.url.path.startswith(PREFIX + "/short-term"):
+        from fastapi.exception_handlers import request_validation_exception_handler
+
+        return await request_validation_exception_handler(request, error)
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "INVALID_PARAMETER",
                 "message": "请求参数不合法",
                 "details": None,
                 "request_id": str(uuid4()),
@@ -147,4 +167,209 @@ def replay(
         "points": repository.factory().replay(
             start_date, end_date, level, model_version, source_stage
         ),
+    }
+
+
+SHORT_PREFIX = PREFIX + "/short-term"
+SHORT_MODEL = "v2_short_term_pit_v1"
+SHORT_LABELS = {
+    "pulse_up",
+    "pulse_down",
+    "extreme_up",
+    "extreme_down",
+    "limit_cluster",
+    "limit_panic",
+    "volume_spike",
+    "short_rebound_candidate",
+    "short_breakdown_candidate",
+}
+
+
+def _short_base(level, version, source):
+    _base(level, version, source)
+    expected = SHORT_MODEL if source == "tushare" else "v2_short_term"
+    if version != expected:
+        raise ValueError("INVALID_SOURCE_MODEL")
+
+
+def _short_error(code):
+    return JSONResponse(
+        status_code=404,
+        content={
+            "error": {
+                "code": code,
+                "message": "短期数据不存在",
+                "details": None,
+                "request_id": str(uuid4()),
+            }
+        },
+    )
+
+
+def _coverage_notes(value):
+    import json
+
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except (TypeError, ValueError):
+            return []
+    return (
+        [item for item in value if isinstance(item, str)]
+        if isinstance(value, list)
+        else []
+    )
+
+
+def _short_meta(rows, level, version, source):
+    eligible = [row for row in rows if row.get("score_eligible")]
+    requirements = {
+        "pulse_up": ("rs_1", "breadth_up"),
+        "volume_spike": ("rvol_1_20", "share_impulse_1d"),
+        "limit_cluster": ("limit_up_ratio", "limit_down_ratio"),
+        "limit_panic": ("limit_up_ratio", "limit_down_ratio"),
+    }
+    result = {
+        "sector_level": level,
+        "model_version": version,
+        "source_stage": source,
+        "field_version": "v2_short_term",
+        "run_status": "succeeded",
+        "source_max_trade_date": rows[0].get("source_max_trade_date"),
+        "eligible_sector_count": len(eligible),
+        "skipped_sector_count": rows[0].get("run_skipped_sector_count"),
+        "availability": "available"
+        if all(r.get("coverage_status") == "complete" for r in rows)
+        else "partial",
+        "coverage_notes": sorted(
+            {
+                note
+                for r in rows
+                for note in _coverage_notes(r.get("coverage_notes"))
+                if isinstance(note, str)
+            }
+        ),
+    }
+    for label, fields in requirements.items():
+        known = bool(eligible) and all(
+            all(r.get(field) is not None for field in fields) for r in eligible
+        )
+        names = [
+            r["sector_name"]
+            for r in eligible
+            if label in str(r.get("short_term_labels") or "").split(",")
+        ]
+        result[label + "_count"] = len(names) if known else None
+        result[label + "_sectors"] = names if known else None
+    return result
+
+
+@app.get(SHORT_PREFIX + "/available-dates")
+def short_available_dates(
+    level: int = 2, model_version: str = SHORT_MODEL, source_stage: str = "tushare"
+):
+    _short_base(level, model_version, source_stage)
+    return {
+        "dates": repository.short_term_factory().available_dates(
+            level, model_version, source_stage
+        ),
+        "sector_level": level,
+        "model_version": model_version,
+        "source_stage": source_stage,
+    }
+
+
+@app.get(SHORT_PREFIX + "/snapshot")
+def short_snapshot(
+    as_of_date: str,
+    level: int = 2,
+    model_version: str = SHORT_MODEL,
+    source_stage: str = "tushare",
+):
+    _short_base(level, model_version, source_stage)
+    _range(as_of_date, as_of_date)
+    rows = repository.short_term_factory().snapshot(
+        as_of_date, level, model_version, source_stage
+    )
+    if not rows:
+        return _short_error("SHORT_TERM_SNAPSHOT_NOT_FOUND")
+    availability = (
+        "available"
+        if all(r.get("coverage_status") == "complete" for r in rows)
+        else "partial"
+    )
+    return {
+        "as_of_date": as_of_date,
+        "sectors": rows,
+        "availability": availability,
+        "coverage_notes": _short_meta(rows, level, model_version, source_stage)[
+            "coverage_notes"
+        ],
+        "meta": _short_meta(rows, level, model_version, source_stage),
+    }
+
+
+@app.get(SHORT_PREFIX + "/history")
+def short_history(
+    start_date: str,
+    end_date: str,
+    sector_names: list[str] = Query(),
+    level: int = 2,
+    model_version: str = SHORT_MODEL,
+    source_stage: str = "tushare",
+):
+    _short_base(level, model_version, source_stage)
+    _range(start_date, end_date)
+    if not 1 <= len(sector_names) <= 5:
+        raise ValueError("INVALID_SECTOR_COUNT")
+    rows = repository.short_term_factory().history(
+        sector_names, start_date, end_date, level, model_version, source_stage
+    )
+    if not rows:
+        return _short_error("SHORT_TERM_HISTORY_NOT_FOUND")
+    return {
+        "points": rows,
+        "meta": {
+            "sector_level": level,
+            "model_version": model_version,
+            "source_stage": source_stage,
+        },
+    }
+
+
+@app.get(SHORT_PREFIX + "/leaders")
+def short_leaders(
+    as_of_date: str,
+    labels: list[str] = Query(default=[]),
+    min_intensity: str = "none",
+    level: int = 2,
+    model_version: str = SHORT_MODEL,
+    source_stage: str = "tushare",
+):
+    _short_base(level, model_version, source_stage)
+    _range(as_of_date, as_of_date)
+    levels = {"none": 0, "mild": 1, "moderate": 2, "intense": 3}
+    if min_intensity not in levels or any(
+        label not in SHORT_LABELS for label in labels
+    ):
+        raise ValueError("INVALID_FILTER")
+    rows = repository.short_term_factory().snapshot(
+        as_of_date, level, model_version, source_stage
+    )
+    if not rows:
+        return _short_error("SHORT_TERM_SNAPSHOT_NOT_FOUND")
+    leaders = [
+        r
+        for r in rows
+        if r.get("score_eligible")
+        and (r.get("short_term_labels") or r.get("short_term_intensity") != "none")
+        and levels.get(r.get("short_term_intensity"), 0) >= levels[min_intensity]
+        and (
+            not labels
+            or set(labels) & set(str(r.get("short_term_labels") or "").split(","))
+        )
+    ]
+    return {
+        "leaders": leaders,
+        "meta": _short_meta(rows, level, model_version, source_stage),
     }

@@ -200,3 +200,34 @@ def test_historical_prefixed_reference_identity_is_never_merged_into_live_code(
     assert result["600018.SH"].delist_date is None
     assert result["600018.SH"].list_date == date(2006, 10, 26)
     assert source.is_listed_on(result["600018.SH"], date(2026, 11, 19))
+
+
+def test_optional_partial_listing_keeps_unknown_codes_unresolved(monkeypatch):
+    def request(self, api, params, fields):
+        if params == {"exchange": "SZSE", "list_status": "L"}:
+            return {
+                "fields": list(FIELDS),
+                "items": [["000002.SZ", "20000101", None, "L", "SZSE"]],
+            }
+        if params["list_status"] == "P":
+            return {"fields": [], "items": []}
+        return {"fields": list(FIELDS), "items": []}
+
+    monkeypatch.setattr(source.TushareTransport, "request", request)
+    with pytest.raises(ValueError, match="listing_reference_fields"):
+        source.fetch_stock_listing_intervals(("000001.SZ", "000002.SZ"))
+    result = source.fetch_stock_listing_intervals(
+        ("000001.SZ", "000002.SZ"), allow_incomplete=True
+    )
+    assert set(result) == {"000002.SZ"}
+    assert result.unresolved_codes == ("000001.SZ",)
+
+
+def test_partial_mode_still_rejects_malformed_nonempty_response(monkeypatch):
+    monkeypatch.setattr(
+        source.TushareTransport,
+        "request",
+        lambda *_: {"fields": ["ts_code"], "items": [["000001.SZ"]]},
+    )
+    with pytest.raises(ValueError, match="listing_reference_fields"):
+        source.fetch_stock_listing_intervals(("000001.SZ",), allow_incomplete=True)

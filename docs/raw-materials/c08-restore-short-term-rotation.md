@@ -1,6 +1,6 @@
 # C08：恢复板块轮动短期（模块原料卡）
 
-日期：2026-11-25；2026-12-02 根据已认可的个人本机尺度修订。模式：numi-atomic-requirements / slice。**精简版原料卡供任务审阅；实施、补数及验收均 NOT_RUN。**
+日期：2026-11-25；2026-12-02 根据已认可的个人本机尺度修订。模式：numi-atomic-requirements / slice。**2026-12-02 用户确认精简版原料卡；实施、补数及验收均 NOT_RUN。**
 
 C08 是板块的“今日异动看板”：同一个目标日里，看哪些行业突然走强、放量、出现广度变化，并说明哪些指标没有数据。它与 C07 中期体检并列，不把 C07 首日初始化阶段当成短期信号。
 
@@ -73,7 +73,7 @@ flowchart LR
 
 | 来源约束 | 本卡承担与验证方式 | 例外 |
 | --- | --- | --- |
-| PROJECT_BRIEF：单卡→slice流程，先旧基线后TuShare | 本轮仅卡；先固定旧实现/纯函数基线，再隔离AKShare有限真实链，后目标适配；网络失败不算PASS | 无 |
+| PROJECT_BRIEF：单卡→slice流程，先旧基线后TuShare | 本轮仅卡；固定旧纯函数与同输入70日 fixture逐项对照，再做TuShare目标适配；不拉取真实AKShare历史；网络失败不算PASS | 无 |
 | TechnicalSolution §2/§3：优先旧表字段，保护已有正式数据 | 复用run_log，只新增旧名短期快照；完整DDL与真实SHOW CREATE TABLE/旧读取SQL验证 | 无 |
 | 官方现成数据优先 | 读取C06官方sw_daily/C05历史成员/C01 qfq，不重新合成指数或复权，不为缺涨停猜±9.9%规则 | 无 |
 | 历史成员/上市有效期 | C05半开区间与C06-M02上市区间逐日求交；缺参考证据不准假定在市 | 无 |
@@ -90,7 +90,7 @@ flowchart LR
 - 2026-12-01 只读证据：一级30/31、已发布二级123/124有目标日行业行情；总体69个交易日、各行业实际61–69日。两只缺目标日行业单列为不可用，不把旧行冒充目标日；见 `outputs/c05_c06_coverage_20261201_20261202.json`。
 - 旧短期入口要求70个交易日，当前证据不足以发布短期正式排名；实施前重新只读盘点每行业真实窗口，仅对确有必要的范围复用已有 `SectorMarketCommand` 补实际缺口。准确缺口依据交易日历和现有库存，不预设需要补9日，不扩大为全市场历史采集。
 - 接受个人本机实用覆盖：少量行业缺失保留partial或not_available并在页面说明；不因0.5%以内边缘异常展开逐行业追查。统一保留70日算法门槛，不用假数据补齐。
-- AKShare基线按同样70日/至少20行业单独准备；不读取旧库，不把fixture说成真实AKShare基线。缺数据不阻塞文档/离线开发，但阻塞相应真实验收结论。
+- 旧算法对照仅采用固定旧纯函数与同输入70日 fixture逐项比对；不请求70日×20行业真实AKShare行情，不连接旧库，不将fixture称为真实AKShare联调。
 - 已有表不兼容、需要白名单之外的公开契约/新数据接口/依赖或需改变上述版本/窗口决定时，先更新卡并审阅，不能直接开工。
 
 ## 4. 依赖与被依赖
@@ -216,13 +216,13 @@ meta保留旧run_status/field_version/source_max_trade_date、eligible/skipped�
 | 对象 | 固定旧结构/消费 | 当前新项目证据 | C08目标与必要性 |
 | --- | --- | --- | --- |
 | trade_sector_daily | 读close_idx/total_amount/涨跌/limit列 | C06正式9455行、来源/覆盖列；上轮已物理回读 | 只读；不在C08重建或修改 |
-| trade_stock_status | 旧成员loader按当前sector_1/2 | C05兼容表存在；本轮未连库重核 | 仅隔离AKShare旧基线可读，目标不用其反推历史 |
+| trade_stock_status | 旧成员loader按当前sector_1/2 | C05兼容表存在；本轮未连库重核 | 旧基线fixture可模拟该映射；目标不用其反推历史 |
 | trade_sw_industry/member_history | 旧短期未使用 | C05新物理表；完整DDL见下 | 只读，分别用于目录身份及PIT成员 |
 | trade_stock_daily_qfq | 读价格/额；旧loader未取高低价 | C01/C02已存；调整观察基准仍有历史限制 | 只读OHLC/额/量；不合成复权，不把当前观察称历史当时可得 |
 | sector_rotation_run_log | 旧INSERT不含source_stage/输入指纹 | C07已建，有两个succeeded正式运行；两列均NOT NULL | 复用现表；新INSERT填完整必需列，禁止改旧日志/表结构 |
 | sector_rotation_short_term_daily_snapshot | 四列主键；旧DDL少rs_5而writer有 | 本轮未查正式库，存在性NOT_VERIFIED | 实施先查表；不存在才建目标旧名表；已存在不兼容停机，不DROP/盲ALTER |
 
-以下完整结构仅是**目标契约与只读表定义参考，不是本轮执行DDL证据**。只读表均引用现有已交付SQL；基线库/正式库须分别物理核验。股票raw/bfq不是C08读取对象，不为此新增副本。上市参考复用现有StockListingInterval内存契约，不新增业务表；source_observed_at与partial限制不能丢失。
+以下完整结构仅是**目标契约与只读表定义参考，不是本轮执行DDL证据**。只读表均引用现有已交付SQL；正式库及使用到的固定测试库分别物理核验，旧算法对照不要求真实AKShare基线库。股票raw/bfq不是C08读取对象，不为此新增副本。上市参考复用现有StockListingInterval内存契约，不新增业务表；source_observed_at与partial限制不能丢失。
 
 #### 旧短期快照原始DDL（只读对照，不作为目标执行脚本）
 
@@ -523,7 +523,7 @@ CREATE TABLE sector_rotation_run_log (
 5. MySQL实表验证全部列（含rs_5）、五列唯一键、共享日志必填列、失败回滚/保旧、重跑、跨源隔离、输入漂移拒绝；C07业务数据与DDL前后不变。
 6. 四API全部真实SQL回读；只有日志无快照不能上available-dates；历史1–5行业与非法第6项、日期范围、模型来源组合、标签/强度白名单及统一错误信封均验证。
 7. 页面切日期/一级/二级/来源/标签，KPI缺失显示不可用，热力图正常渲染且点击联动；网络失败/无快照/无标签三种情况分开。保留中期页、短期历史与抽屉依赖提示，不以build代替浏览器实测。
-8. 有限真实AKShare基线、TuShare有界70日输入、目标日计算、SQL/API回读分别留证。不足70日时相应项NOT_RUN/PARTIAL，不能补假行或降低70门槛。
+8. 固定旧纯函数与同输入70日 fixture逐项对照；真实验证仅针对按需补齐的TuShare有界70日输入、目标日计算、SQL/API和页面实测分别留证。不足70日时相应项NOT_RUN/PARTIAL，不能补假行或降低70门槛。
 
 ## 9. 不做与停止条件
 
@@ -541,7 +541,7 @@ fixture为 `tests/fixtures/c08/short_term_rotation.json`，含70交易日、20�
 .venv/bin/pytest -q tests/morning_conference/test_short_term_rotation.py tests/api/test_sector_rotation_short_term.py
 C01_RUN_MYSQL=1 .venv/bin/pytest -q tests/integration/test_sector_rotation_short_term_mysql.py
 .venv/bin/pytest -q
-.venv/bin/ruff check src/morning_conference/sector_rotation2/short_term tests/morning_conference/test_short_term_rotation.py tests/api/test_sector_rotation_short_term.py tests/integration/test_sector_rotation_short_term_mysql.py
+.venv/bin/ruff check src/morning_conference/sector_rotation2/short_term_rotation.py src/morning_conference/sector_rotation2/short_term_store.py src/morning_conference/sector_rotation2/data_loader.py src/morning_conference/sector_rotation2/api/router.py src/morning_conference/sector_rotation2/api/repository.py tests/morning_conference/test_short_term_rotation.py tests/api/test_sector_rotation_short_term.py tests/integration/test_sector_rotation_short_term_mysql.py
 npm run build --prefix web
 git diff --check
 ```

@@ -106,6 +106,8 @@ def _parse_row(row, observed):
 
 def fetch_stock_listing_intervals(
     required_stock_codes: tuple[str, ...],
+    *,
+    allow_incomplete: bool = False,
 ) -> dict[str, StockListingInterval]:
     if any(
         not isinstance(c, str) or not re.fullmatch(r"[0-9]{6}\.(SH|SZ|BJ)", c)
@@ -127,6 +129,8 @@ def fetch_stock_listing_intervals(
                 "stock_basic", {"exchange": exchange, "list_status": status}, _FIELDS
             )
             fields, items = data.get("fields"), data.get("items")
+            if allow_incomplete and status == "P" and fields == [] and items == []:
+                return
             if (
                 not isinstance(fields, list)
                 or len(set(fields)) != len(fields)
@@ -156,9 +160,11 @@ def fetch_stock_listing_intervals(
                 fetch(exchange, status)
         for exchange in sorted({_EXCHANGES[c[-2:]] for c in required - seen.keys()}):
             fetch(exchange, "P")
-        if required - seen.keys():
+        missing = required - seen.keys()
+        if missing and not allow_incomplete:
             raise ValueError("listing_reference_incomplete")
-        result.update({c: seen[c] for c in sorted(required)})
+        result.unresolved_codes = tuple(sorted(missing))
+        result.update({c: seen[c] for c in sorted(required - missing)})
         result.request_count = counts[0]
         result.retry_count = max(0, counts[0] - logical)
         result.raw_rows = tuple(sorted(raw_rows, key=lambda r: r["ts_code"]))

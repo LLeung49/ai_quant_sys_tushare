@@ -1,8 +1,33 @@
 # ai_quant_sys_tushare
 
-按原子能力从固定旧版迁移。C01–C04 的行情采集、每日增量和两个扫描器已分别完成功能与安全验收；目标日的来源和扫描覆盖仍可能是 `partial`。当前进度与证据以 [STATUS](docs/STATUS.md) 和各切片验收记录为准。C15 的统一每日编排入口尚未交付。
+C02–C08 已完成 2026-12-01 目标日的阶段验收；少量 `pending`、保护跳过和行业 `partial` 按实际报告保留。完整证据见 [STATUS](docs/STATUS.md)。下面是手动运行已交付能力的便利脚本。
 
-本地分支reinit/legacy-akshare-baseline，未配置远端、未提交。后续仍按[路线图](docs/raw-materials/README.md)逐卡实施，不恢复旧M02/qs平台。
+## 每日手动增量（C02–C08）
+
+在仓库根目录运行，先确认目标日已经收盘且 TuShare 当日数据已发布，替换日期为实际交易日。`.env` 需要配置现有 TuShare 和正式库连接；不要把凭据写在命令里。脚本按顺序执行，复用现有限流；不要并行启动多份日更。首次执行建议观察输出，新增脚本尚未进行真实日更联调。
+
+```bash
+# 仅显示计划，不访问来源或数据库
+.venv/bin/python scripts/daily_local.py --date 2026-12-01
+# 实际请求来源并写正式库：行情 → 形态雷达 → MACD → 行业成员 → 行业日线 → 中期快照 → 短期快照
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --execute
+```
+
+也可以按顺序分别运行；每一步成功后再运行下一步：
+
+```bash
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step market --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step pattern --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step macd --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step members --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step industry --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step medium --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step short --execute
+```
+
+日更结束后检查终端中目标日沪深股票及 ETF 三轨覆盖：各至少 99%、无单轨或双轨行；北交所不纳入该比例。两扫描器的报告和 CSV 路径会打印，`partial` 可能是已知缺价或保护跳过，需看报告；同一目标日再次扫描会覆盖同名 CSV，需留存时先另存。行情和扫描报告位于 `outputs/`，中期和短期结果分别写入现有快照表并由页面/API 读取。短期依次处理一级、二级：输入不足或写入失败会停止；`partial` 表示部分行业或指标缺失，应查看终端说明。
+
+行业步骤复用现有服务：成员按当前已发布二级行业同步；行业日线按已有库存缺口分批更新；缺口超过 31 个自然日时停止，避免意外触发长期回补。任一来源或批次报错时脚本停止，已成功提交的前序步骤不会回滚；请保留终端输出，确认原因后从对应步骤继续。单步执行不会验证此前成员和行业日线同步是否成功，需自行按顺序运行。短期步骤会读取来源的交易日历和上市参考；每个层级独立提交，若二级失败，一级结果会保留，重跑 `--step short` 会重新执行两个层级。脚本不会自动定时，尚未验证新的真实日期及耗时；此前阶段验收不能代替本脚本的首次实跑。
 
 ## 离线验证
 

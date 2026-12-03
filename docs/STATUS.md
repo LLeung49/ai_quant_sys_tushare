@@ -2054,3 +2054,67 @@ C07 发现并修复 loader 未要求行业最后一行属于目标日的缺陷�
 本地里程碑已快进合入 main，main 上复跑离线 678 passed、56 deselected，Web build 通过；指定 GitHub 远端已配置为 origin。首次 HTTPS push 失败：当前 Git 无 GitHub 用户认证（`could not read Username`），`gh auth status` 也未登录，SSH agent 无身份；远端 main 尚未推送。需要完成本机 GitHub 登录后重试 `git push -u origin main`。
 
 2026-12-02 补充：用户完成 GitHub 登录后，`main` 里程碑已成功推送至指定 `origin`，并通过远端 refs/heads/main 回查一致；此前的认证阻碍已解除。`.handoff/` 仍是未跟踪的本地交接材料，未推送。
+
+### 2026-12-02：C08 规格、计划与任务待审阅
+
+用户确认 2026-12-01 C02–C07 实用阶段验收及 C08 精简原料卡，要求进入 SpecKit 并限定旧算法对照成本。已修正原料卡 §10 Ruff 为 short_term_rotation.py、short_term_store.py 及相关修改/测试文件；全文同步旧纯函数与同输入70日 fixture逐项对照，不拉取70日×20行业真实 AKShare 历史，不冒称真实 AKShare 联调。真实验收仅针对按需复用 C06 补齐 TuShare 实际窗口、目标日快照、API和页面；少量缺口不追查。
+
+在既有 `feat/c08-short-term-rotation` 分支使用 `SPECIFY_FEATURE_DIRECTORY=specs/014-restore-short-term-rotation` 和 `SPECIFY_FEATURE_NO_PERSIST=1` 生成 spec、plan、research、data-model、contracts、quickstart、checklist、tasks 共8份；18项任务均未执行。setup-plan、setup-tasks及check-prerequisites成功，8文件非空、编号连续、共享 `.specify/feature.json` 仍指 `specs/008-backfill-sector-windows`，git diff --check通过。文档检查不等于功能验证；未进行一致性分析、编码、来源查询、数据库、补数或真实验收，未 commit/merge。按用户明确要求停在任务审阅，确认后再分析和实施。
+
+### 2026-12-02：每日串联状态答复
+
+用户询问 C02–C07 是否验收及能否每日串联。已确认 2026-12-01 按用户实用标准完成阶段验收：目标日行情主体、两扫描、C05/C06和C07实测均有证据；少量缺口、来源时点和程序 partial 保留，不等于所有历史/所有异常完全验证。代码及 README 核对显示：C02已有手动日更入口，C03/C04有独立扫描入口，C05/C06/C07有服务或有限入口；C15 统一每日编排尚未交付，其中现有 C06 窗口CLI固定2026-11-19，不能直接用于任意新交易日。此前 12-01 的 C05/C06/C07 是手动按步骤调用现有服务，不是已验证的通用一键日更。当前仅只读核对文档和源码，没有执行任务、数据库或来源；C08规格任务仍待用户审阅。
+
+### 2026-12-02：C15-M01 现有能力手动日更原料卡
+
+用户要求将已验收的 C02–C07 串成一个统一脚本，既支持一行命令也支持分步。采用 `numi-atomic-requirements` 单卡模式编写 `docs/raw-materials/c15-m01-current-daily-workflow.md`：只编排当前已有能力，显式目标日、默认计划、明确执行、尊重已有 partial 语义与沪深/ETF 99%标准；行业使用现有服务并按实际缺口补齐，C08及后续完整C15不纳入。已只读固定旧每日入口及现有行情、扫描、行业、中期源码；未运行来源、数据库、正式任务或创建业务脚本。C08规格与任务仍保留待审阅，不被覆盖。按单卡流程先审阅原料卡，再生成规格、计划、任务并审阅后实现。
+
+### 2026-12-02：手动日更命令整理
+
+用户明确本轮不按 C15 原料卡流程推进，直接维护现有已验收能力的本机手动命令；此前新增的 C15-M01 草稿已撤回，上节关于先审卡的安排不再适用。新增 `scripts/daily_local.py` 和 README 操作说明：显式目标日，默认仅打印计划，`--execute` 顺序调用 C02–C07 已有服务，也可逐步运行；检查目标日沪深/ETF 三轨覆盖，保留 partial 与失败停止，行业缺口超过31个自然日时停止。调用现有服务依赖和两扫描器模块导入成功；脚本专项离线 5 passed，完整离线 683 passed、56 deselected、1 条既有弃用警告。未访问真实来源或数据库、未执行真实日更/扫描、未验证新脚本实际耗时及一键完整运行；单步操作须按顺序执行。C08 规格任务仍待审阅，未实施，未 commit/merge。
+
+### 2026-12-02：C08 离线实施进行中
+
+用户已批准 T001–T015 连续实施；当前仅部分完成，T001–T018 均未勾选。现有草稿包括合成行业 fixture、部分短期指标及评分、SQL 006、四个只读 API 和页面初步接线；最近一次计算专项 11 passed，API 专项 2 passed，Web build 通过。已补目标交易日缺口、逐证券缺失交易日及来源版本限制测试，并修正 leaders 响应字段。尚需完整旧算法对照、PIT 加载和编排、快照事务与漂移保护、完整 API/页面及固定测试库事务回归；上述局部测试不能作为 C08 完成证据。未访问真实来源或数据库、未补数；正式库盘点须在 T015 之后，写入仍待单独确认。未 commit/merge/push。
+
+### 2026-12-02：C08 离线实现与测试库进度
+
+短期计算现已接入 70 日同源读取、上市/成员区间和逐证券滚动的初版，并与固定旧纯函数做合成输入对照；未发布行业不进入基准，缺上市参考不伪造覆盖率。新增短期 SQL、共享日志事务存储、四个 API 和页面切换。固定测试库 `ai_quant_sys_tushare_test` 已通过短期表物理列、精度、漂移拒绝、失败回滚、重跑、来源隔离及四 API SQL 回读的专项测试（1 passed；仅创建并清理测试自身对象/记录）。局部计算与 API 离线通过，Web build 通过；完整交付仍在核对，不能从合成数据或测试库结果推断正式源或目标日通过。正式库仍未访问、未补数、未生成短期快照；T016–T018 正式写入须另行确认。未 commit/merge/push。
+
+### 2026-12-02：C08 T001–T015 离线与固定测试库回归
+
+已按用户批准完成离线实现及固定测试库专项：最终离线 `pytest -q` 为 727 passed、57 deselected、1 条既有 Starlette 弃用警告；`C01_RUN_MYSQL=1` 短期专项为 1 passed（测试库 `ai_quant_sys_tushare_test`），适用 Ruff、格式、`git diff --check` 及 Web build 通过。固定旧纯函数与同输入 fixture 对照，不请求真实 AKShare 历史；覆盖率不足行业不参与评分截面，旧浮点 45% 边界差异已在 C08 对照报告单列。`akshare_baseline` 计算入口仅保留 fixture 对照，不构造或采集真实旧源窗口。目标日正式数据、性能、真实页面/浏览器实测尚未验收。下一步依据授权只读盘点正式库实际窗口并给出有界补数与写入预演；T016–T018 的正式写入须用户另行确认。未 commit/merge/push。
+
+### 2026-12-02：C08 正式库只读盘点与待确认预演
+
+只读事务确认股票 qfq 最新为 12-02，一级/二级行业日线最新为 12-01；以 12-01 为共同候选目标。按股票 raw 库存的最近 70 个观察日期，窗口起点 08-18：一级 30、二级 123 个目标日有行的主体行业各缺 08-18 一天；一级 801890.SI、二级 801078.SI 目标日无行，按用户要求不追查。正式库短期表不存在，共享日志存在且目标日短期模型日志 0，所核对的必需列均存在。证据与未执行的 C06 单日补数、SQL 006 建表、短期快照/API/页面方案及约 381–492 次来源请求估算见 `docs/reports/C08-short-term-acceptance.md`；库存日期须在真实 preview 时由交易日历再核。没有执行任何正式建表或写入，等待用户一次性确认目标日 2026-12-01 及该范围；未 commit/merge/push。
+
+### 2026-12-02：C08 正式补数完成，一级预览遇来源格式错误停止
+
+用户确认后，交易日历和正式库范围前检通过；C06 已分 31 批完成 153/153 个主体行业的 2026-08-18 单日补数，回读一级30、二级123；各批 partial，两个原目标日缺行行业未处理。正式库 SQL 006 短期表已创建并核验主键。一级 preview 的上市参考 `stock_basic` / `list_status=P` 响应未通过字段或数据结构校验，抛 `listing_reference_fields`；未保存原始响应，具体原因不明。按用户已确认的来源异常停止规则，未运行二级 preview、短期快照写入或 API/页面真实验收。只读回查短期表0行、目标日短期模型日志0条。证据和后续边界见 `docs/reports/C08-short-term-acceptance.md`；未 commit/merge/push。
+
+### 2026-12-02：C08 上市参考最小修复，重试遇交易日历来源失败
+
+只读核实三交易所 `stock_basic` 的 P 状态均返回空 fields/空 items；窗口 5,923 个格式有效历史成员中 2 个未在 L/D 中匹配（约0.034%），未知不推断状态。上市参考增加默认关闭的部分返回选项，仅 C08 对完全空的 P 响应保留未知；超0.5%未知或非空畸形仍停止，原 C06 严格行为不变。相关专项与完整离线回归通过：730 passed、57 deselected、1 既有警告，Ruff/format 和 diff 检查通过。一级 preview 重试在 `trade_cal` 返回 `provider_failed` 停止，未获得可判定错误类别，二级 preview 和正式快照仍 NOT_RUN。正式表及153个已提交行业单日补数保留；见 `docs/reports/C08-short-term-acceptance.md`。未 commit/merge/push。
+
+### 2026-12-03：C08 两级预览通过，一级已提交、二级输入复核失败
+
+交易日历前检恢复（1次请求、0重试）。2026-12-01 一级/二级 preview 分别 27/31 和120/124 可评分、均 partial；已按预览指纹检查写入一级 30 行（27 可评分）及 succeeded 日志1条。二级在提交前重新读取上市参考时发生 provider_failed，事务回滚，二级快照0行、failed日志1条；原因不明。只读回核证据 `outputs/c08_execute_readback_20261201.json`，预览及执行日志见 `docs/reports/C08-short-term-acceptance.md`。按来源失败停止规则，本轮未继续二级写入及正式 API/浏览器验收；T017/T018 未完成。后续保留一级，只对二级继续，不沿用要求两层目标日全表为空的执行条件。未 commit/merge/push。
+
+### 2026-12-03：C08 两级快照及 SQL/API 通过，浏览器验收待人工
+
+二级重预览后仅写二级，一级成功快照保留。正式库 SQL：一级30行/27可评分、二级123行/120可评分，均关联 succeeded；二级旧 failed 日志保留。两级四个短期 API 与已有中期 snapshot 均 HTTP 200，涨跌停未知 KPI 为 NULL；证据 `outputs/c08_acceptance_sql_api_20261201.json`。完整离线 730 passed、57 deselected、1 既有警告；适用 Ruff/format、diff check 和 Web build 通过。本地网页和 API HTTP 200，但浏览器控制宿主不可用、本机 Chrome 调用超时，页面视觉及交互尚未实测，已请用户在本地服务 `http://127.0.0.1:18765` 检查；T017/T018 尚未完成，未自动 commit/merge/push。
+
+### 2026-12-03：C08 2026-12-01 阶段验收收口
+
+用户在本机打开 `http://127.0.0.1:18765`，确认短期页面一级/二级、KPI、标签筛选及行业历史显示和交互正常；该项为用户人工反馈，代理未独立截图或录屏。结合正式 SQL 两级 30/123 行、27/120 可评分、两级短期四 API 与中期兼容 HTTP 200、固定测试库事务、完整离线 730 passed 和 Web build 证据，按个人本机实用范围完成 C08 目标日阶段验收；两级 partial、少量缺口及未知涨跌停 KPI 保留，不视为所有行业和真实 AKShare 历史全部验证。完整证据见 `docs/reports/C08-short-term-acceptance.md`。未自动 commit/merge/push。
+
+### 2026-12-03：C08 接入本机每日脚本
+
+按用户要求，在既有 `scripts/daily_local.py` 中将短期轮动接到行业日线和中期快照之后；`--step short` 可单独运行，目标日依次处理一级和二级，复用现有短期服务及来源/事务保护，partial 如实输出，数据不足或失败停止。README 同步一行和分步命令，并说明各层独立提交及重跑行为。脚本专项 9 passed；完整离线 734 passed、57 deselected、1 条既有 Starlette 弃用警告；本次改动 Ruff/format 和 `git diff --check` 通过。仅执行离线测试和计划预览，未连接数据库或来源、未执行真实日更；接入后的统一脚本真实端到端运行和耗时仍未验证。未自动 commit/merge/push。
+
+### 2026-12-03：C08 合并前核验与每日入口备忘
+
+用户确认 C08 阶段验收和每日入口接线，并授权将当前 C08 变更提交、合入 main、推送 origin，之后在新分支只编制 C09 原料卡。合并前完整离线 `pytest -q`：734 passed、57 deselected、1 条既有 Starlette 弃用警告；Web `npm run build --prefix web` 和 `git diff --check` 通过。`.handoff/`、outputs、凭据和本地恢复材料不纳入提交。
+
+每日统一脚本尚未在新交易日完整端到端实跑：`members` 当前每次全范围同步，可能耗时且受来源异常阻断；`industry` 当前五行业分批，异常可能影响同批及后续步骤，库存滞后超过31自然日也会停止。上述是基于当前实现和此前手动批次的风险，不断言新的统一脚本已经出现同样故障。按用户要求，本次不修改这两处，待后续实跑新交易日时再结合实际现象处理。

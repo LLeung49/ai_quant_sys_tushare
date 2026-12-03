@@ -79,7 +79,7 @@ flowchart TD
 | C05 | 行业 | 申万一二级分类与成员 | 给定证券资料及有限行业范围 → 复制旧分类/成员采集，AKShare跑通再用TuShare直接接口 → 行业身份、层级、成员及有效性可供旧消费方读取，当前成员不冒充历史 | C01 | 功能有限验收通过；成员与历史覆盖部分（见 C05 验收报告） | `docs/raw-materials/c05-sync-industry-members.md` |
 | C06 | 行业 | 行业日行情及必要成员统计输入 | 给定有限行业、成员与个股行情 → 跑通旧AKShare输入下的行业构造基线，再优先用TuShare申万直接日线替换自算 → 行业K线可读、来源切换可解释；下游所需广度等事实仍可计算或明确缺失 | C01、C05 | 原料卡已编写，待审阅；功能 NOT_RUN | `docs/raw-materials/c06-prepare-sector-market-data.md` |
 | C07 | 页面 | 板块轮动中期 | 给定行业、成员及实际需要的基准事实 → 复制中期计算/必要结果表/API及对应页面，用基线数据验证再接迁移数据 → 一级/二级中期排名、阶段/生命周期和日期选择可用 | C06 | 首批正式生成/回读PASS；整体PARTIAL | `docs/raw-materials/c07-restore-medium-term-rotation.md` |
-| C08 | 页面 | 板块轮动短期 | 给定行业及成员事实 → 复制短期计算、快照/API及短期页面并对照输入来源 → 一级/二级异动、榜单、领涨及历史字段可核验 | C06 | 原料卡待审阅；实施/真实验收NOT_RUN | `docs/raw-materials/c08-restore-short-term-rotation.md` |
+| C08 | 页面 | 板块轮动短期 | 给定行业及成员事实 → 复制短期计算、快照/API及短期页面并对照输入来源 → 一级/二级异动、榜单、领涨及历史字段可核验 | C06 | 原料卡已确认；规格/计划/任务待审阅，实施/真实验收NOT_RUN | `docs/raw-materials/c08-restore-short-term-rotation.md` |
 | C09 | 页面 | 回放、历史轨迹与行情抽屉 | 给定多日中短期快照及行业/股票/ETF K线 → 复制回放与抽屉组件/API，基线及迁移数据分别运行 → 日期/级别/版本正确，历史轨迹及K线可见，缺日/过期明确 | C01、C07、C08 | 待编卡 | `docs/raw-materials/c09-restore-replay-and-kline.md` |
 | C10 | 页面 | MACD标的池 | 给定ETF/行业行情及页面详情依赖 → 复制旧池计算/实体轨迹存储/API和页面，先基线后改接 → 池、日期、分类、图表和轨迹可查看；详情依赖不默默删去 | C01、C07、C08 | 待编卡 | `docs/raw-materials/c10-restore-macd-pool.md` |
 | C11 | 研究输入 | 板块机会快照 | 给定中短期事实 → 复制机会生成及只读查询，先基线后改接 → 目标日机会和可用性有实际结果；失败/无数据不当作无机会 | C07、C08 | 待编卡 | `docs/raw-materials/c11-build-sector-opportunities.md` |
