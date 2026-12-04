@@ -13,6 +13,19 @@ from data_ingestion import price_projection_store as store  # noqa: E402
 from data_ingestion import price_projection_integrity as integrity  # noqa: E402
 
 
+def test_fund_increment_anchor_requires_complete_unchanged_factors():
+    previous = date(2026, 12, 1)
+    target = date(2026, 12, 3)
+    incoming = {date(2026, 12, 2), target}
+    factors = {previous: "1", date(2026, 12, 2): "1", target: "1"}
+    assert store._fund_increment_anchor(
+        factors, previous, incoming, date(2026, 11, 17)
+    ) == date(2026, 11, 17)
+    for bad in ({previous: "1", target: "1"}, {**factors, target: "2"}):
+        with pytest.raises(ValueError, match="requires_full_reprojection"):
+            store._fund_increment_anchor(bad, previous, incoming, date(2026, 11, 17))
+
+
 def test_raw_qfq_validator_accepts_cash_adjusted_affine_projection():
     raw_rows = [
         {
@@ -941,6 +954,40 @@ class _IncrementalCursor:
 
     def fetchall(self):
         return next(self.records)
+
+
+def test_fund_guard_uses_locked_latest_anchor_and_rejects_drift():
+    prior, target, anchor = date(2026, 9, 17), date(2026, 9, 18), date(2026, 9, 10)
+    rows = _incremental_rows()
+    for values in rows.values():
+        values[0]["rebuild_source"] = "ts_fund_ratio_v1"
+    stamp = datetime(2026, 9, 17)
+    state = [
+        [(prior, None, "ts_fund_ratio_v1", stamp)],
+        [(prior, anchor, "ts_fund_ratio_v1", stamp)],
+        [(prior, prior, "ts_fund_ratio_v1", stamp)],
+    ]
+    factors = {prior: "1", target: "1"}
+    assert (
+        store._guard_tushare_increment(
+            _IncrementalCursor(state), rows, target, prior, state, fund_factors=factors
+        )
+        == anchor
+    )
+    changed = [
+        [(prior, None, "ts_fund_ratio_v1", stamp)],
+        [(prior, target, "ts_fund_ratio_v1", stamp)],
+        state[2],
+    ]
+    with pytest.raises(ValueError, match="requires_full_reprojection"):
+        store._guard_tushare_increment(
+            _IncrementalCursor(changed),
+            rows,
+            target,
+            prior,
+            state,
+            fund_factors=factors,
+        )
 
 
 def test_incremental_guard_allows_only_newer_rows_after_matching_locked_history():

@@ -106,10 +106,18 @@ def test_daily_signal_checks_events_and_factors_and_preserves_etf_code():
             return {"fields": list(fields), "items": items}
 
     source = Fake()
+    evidence = {}
     result = _daily_action_check(
-        source, "510300.SH", "exchange_etf", date(2026, 9, 17), date(2026, 9, 18)
+        source,
+        "510300.SH",
+        "exchange_etf",
+        date(2026, 9, 17),
+        date(2026, 9, 18),
+        factor_evidence=evidence,
     )
     assert result == ("unchanged", ())
+    assert str(evidence[date(2026, 9, 17)]) == "1.25"
+    assert str(evidence[date(2026, 9, 18)]) == "1.25"
     assert all(params["ts_code"] == "510300.SH" for _, params in source.calls)
 
 

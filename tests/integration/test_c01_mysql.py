@@ -23,12 +23,13 @@ def database(monkeypatch):
     connection = db_config.get_connection()
     with connection.cursor() as cursor:
         cursor.execute(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=%s",
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=%s "
+            "AND table_name IN ('trade_stock_daily_raw','trade_stock_daily_qfq','trade_stock_daily_bfq')",
             (schema,),
         )
         if cursor.fetchone()[0] != 0:
             connection.close()
-            pytest.fail("empty_dedicated_test_schema_required", pytrace=False)
+            pytest.fail("test_market_tables_must_not_exist", pytrace=False)
         ddl = (
             Path(__file__).parents[2] / "sql/001_market_daily_tables.mysql.sql"
         ).read_text()
@@ -274,6 +275,195 @@ def test_etf_changed_basis_requires_full_window_and_history_cannot_overwrite_lat
     with connection.cursor() as cursor:
         cursor.execute("SELECT DISTINCT adjustment_asof FROM trade_stock_daily_qfq")
         assert cursor.fetchall() == ((date(2026, 9, 19),),)
+
+
+def test_etf_unchanged_factor_increment_preserves_qfq_anchor_and_rejects_change(
+    database,
+):
+    from data_ingestion import price_projection_store as store
+
+    connection, _ = database
+    code = "510300.SH"
+    prior, target = date(2026, 9, 18), date(2026, 9, 19)
+    store.write_projection_batch(_tushare_batch(code), prior)
+    state = store._read_incremental_state(code)
+    before = _contents(connection)
+    incoming = {
+        mode: [dict(rows[-1], trade_date=target)]
+        for mode, rows in _tushare_batch(code).items()
+    }
+    with pytest.raises(ValueError, match="requires_full_reprojection"):
+        store._write_projection_batch(
+            incoming,
+            target,
+            incremental_state=(prior, state),
+            fund_factors={prior: "1", target: "2"},
+        )
+    assert _contents(connection) == before
+    store._write_projection_batch(
+        incoming,
+        target,
+        incremental_state=(prior, state),
+        fund_factors={prior: "1", target: "1"},
+    )
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code=%s AND trade_date=%s",
+            (code, target),
+        )
+        assert cursor.fetchone() == (prior,)
+
+
+def test_etf_alignment_rechecks_snapshot_and_rolls_back_failure(database):
+    from data_ingestion import price_projection_store as store
+    from data_ingestion.etf_anchor_alignment import (
+        ROW_FIELDS,
+        ROW_JOIN,
+        align_locked,
+        snapshot_digest,
+    )
+
+    connection, _ = database
+    code = "510300.SH"
+    prior, target = date(2026, 9, 18), date(2026, 9, 19)
+    store.write_projection_batch(_tushare_batch(code), prior)
+    state = store._read_incremental_state(code)
+    incoming = {
+        mode: [dict(rows[-1], trade_date=target)]
+        for mode, rows in _tushare_batch(code).items()
+    }
+    store._write_projection_batch(incoming, target, incremental_state=(prior, state))
+    connection.commit()
+    prices_before = _contents(connection)
+    with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+        cursor.execute(
+            "SELECT "
+            + ROW_FIELDS
+            + ROW_JOIN
+            + "WHERE q.stock_code=%s ORDER BY q.trade_date",
+            (code,),
+        )
+        digest = snapshot_digest(list(cursor.fetchall()))
+    connection.commit()
+    with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+
+        class FailSecondUpdate:
+            updates = 0
+
+            def execute(self, query, args):
+                if query.startswith("UPDATE"):
+                    self.updates += 1
+                    if self.updates == 2:
+                        raise RuntimeError("injected_failure")
+                return cursor.execute(query, args)
+
+            def __getattr__(self, name):
+                return getattr(cursor, name)
+
+        with pytest.raises(RuntimeError, match="injected_failure"):
+            align_locked(
+                FailSecondUpdate(),
+                code,
+                digest,
+                {prior: "1", target: "1"},
+                target,
+                chunk_size=1,
+            )
+        connection.rollback()
+        cursor.execute(
+            "SELECT COUNT(DISTINCT adjustment_asof) n FROM trade_stock_daily_qfq WHERE stock_code=%s",
+            (code,),
+        )
+        assert cursor.fetchone()["n"] == 2
+    connection.commit()
+    assert _contents(connection) == prices_before
+    with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+        assert (
+            align_locked(cursor, code, digest, {prior: "1", target: "1"}, target) == 2
+        )
+    connection.commit()
+    assert _contents(connection) == prices_before
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT DISTINCT adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code=%s",
+            (code,),
+        )
+        assert cursor.fetchall() == ((target,),)
+
+
+def test_etf_review_execution_end_to_end_in_test_database(
+    database, monkeypatch, tmp_path
+):
+    import importlib.util
+    from data_ingestion import price_projection_store as store
+    from data_ingestion.etf_anchor_alignment import (
+        ROW_FIELDS,
+        ROW_JOIN,
+        snapshot_digest,
+    )
+
+    connection, _ = database
+    code = "510300.SH"
+    prior, target = date(2026, 9, 18), date(2026, 9, 19)
+    store.write_projection_batch(_tushare_batch(code), prior)
+    state = store._read_incremental_state(code)
+    incoming = {
+        mode: [dict(rows[-1], trade_date=target)]
+        for mode, rows in _tushare_batch(code).items()
+    }
+    store._write_projection_batch(incoming, target, incremental_state=(prior, state))
+    connection.commit()
+    with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+        cursor.execute(
+            "SELECT "
+            + ROW_FIELDS
+            + ROW_JOIN
+            + "WHERE q.stock_code=%s ORDER BY q.trade_date",
+            (code,),
+        )
+        digest = snapshot_digest(list(cursor.fetchall()))
+    connection.commit()
+    source = Path(__file__).parents[2] / "scripts/etf_anchor_alignment.py"
+    spec = importlib.util.spec_from_file_location("etf_alignment_script", source)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(
+        module,
+        "fetch_anchor_factors",
+        lambda transport, days: {prior: {code: "1"}, target: {code: "1"}},
+    )
+    review = {
+        "assessed": 1,
+        "anchor_dates": [prior.isoformat(), target.isoformat()],
+        "securities": [
+            {
+                "code": code,
+                "eligible": True,
+                "snapshot_digest": digest,
+                "anchor": target.isoformat(),
+                "anchor_factors": {prior.isoformat(): "1", target.isoformat(): "1"},
+            }
+        ],
+    }
+    review_path = tmp_path / "review.json"
+    review_path.write_text(json.dumps(review))
+    output = tmp_path / "result.jsonl"
+    sha = hashlib.sha256(review_path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="review_digest_mismatch"):
+        module.execute_review(
+            review_path, "0" * 64, output, expected_database="ai_quant_sys_tushare_test"
+        )
+    module.execute_review(
+        review_path, sha, output, expected_database="ai_quant_sys_tushare_test"
+    )
+    assert json.loads(output.read_text().splitlines()[-1])["status"] == "aligned"
+    connection.commit()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT DISTINCT adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code=%s",
+            (code,),
+        )
+        assert cursor.fetchall() == ((target,),)
 
 
 def _inject_sql_failure(monkeypatch, store, mode):

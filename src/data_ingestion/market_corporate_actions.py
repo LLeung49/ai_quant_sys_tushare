@@ -31,7 +31,9 @@ def _action_signal(security_code, target_date, rows, *, limit, since_date=None):
     return ("refresh" if dates else "unknown", dates)
 
 
-def _daily_action_check(transport, code, asset_type, previous_date, target_date):
+def _daily_action_check(
+    transport, code, asset_type, previous_date, target_date, *, factor_evidence=None
+):
     from .market_universe import _reference_rows
 
     if asset_type not in ("a_share", "exchange_etf") or previous_date >= target_date:
@@ -75,6 +77,10 @@ def _daily_action_check(transport, code, asset_type, previous_date, target_date)
     new = values.get(target_date.strftime("%Y%m%d"))
     if old is None or new is None:
         raise ValueError("factor_response_incomplete")
+    if factor_evidence is not None:
+        factor_evidence.update(
+            {date.fromisoformat(day): value for day, value in values.items()}
+        )
     return ("refresh" if signal == "refresh" or old != new else "unchanged", dates)
 
 
