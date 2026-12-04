@@ -8,9 +8,110 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
 from . import repository
+from .kline import clean_bars, detect_rising_waves, eligible_wave_leaders
 
 app = FastAPI(title="Sector Rotation Medium Term")
 PREFIX = "/api/v1/sector-rotation"
+
+
+def _market_kline(entity, code, end_date, level, source_stage):
+    import re
+
+    _base(level, "v1", source_stage)
+    _range(end_date, end_date)
+    if not re.fullmatch(r"[0-9]{6}\.(SH|SZ|BJ|SI)", code):
+        raise ValueError("INVALID_CODE")
+    rows = repository.factory().market_bars(entity, code, end_date, level, source_stage)
+    rejected = 0
+    if entity != "sector":
+        allowed = (
+            {"ts_fund_ratio_v1"}
+            if entity == "etf"
+            else {"ts_stock_ratio_v1", "ts_stk_factor_pro_v1"}
+        )
+        valid = [
+            r
+            for r in rows
+            if r.get("rebuild_validation_status") == "valid"
+            and r.get("rebuild_source") in allowed
+            and r.get("adjustment_asof")
+        ]
+        if valid:
+            latest_row = max(valid, key=lambda r: str(r["trade_date"]))
+            identity = (latest_row["rebuild_source"], latest_row["adjustment_asof"])
+            valid = [
+                r
+                for r in valid
+                if (r["rebuild_source"], r["adjustment_asof"]) == identity
+            ]
+        rejected = len(rows) - len(valid)
+        rows = valid
+    bars, skipped = clean_bars(rows, end_date)
+    skipped += rejected
+    if not bars:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "error": {
+                    "code": entity.upper() + "_KLINE_NOT_FOUND",
+                    "message": "行情不可用",
+                    "details": None,
+                    "request_id": str(uuid4()),
+                }
+            },
+        )
+    latest = bars[-1]
+    waves = detect_rising_waves(bars) if entity == "sector" else []
+    for wave in waves:
+        members, prices = repository.factory().wave_inputs(
+            code, level, wave["base_date"], wave["end_date"]
+        )
+        wave["leaders"], wave["excluded_members"] = eligible_wave_leaders(
+            wave, members, prices
+        )
+    return {
+        "requested_end_date": end_date,
+        "actual_end_date": latest["trade_date"],
+        "bars": bars,
+        "waves": waves,
+        "meta": {
+            "source": latest.get("data_source") or latest.get("rebuild_source"),
+            "price_basis": "industry_index" if entity == "sector" else "qfq",
+            "volume_unit": "手",
+            "amount_unit": "元",
+            "adjustment_asof": latest.get("adjustment_asof"),
+            "stale": latest["trade_date"] < end_date,
+            "skipped": skipped,
+            "availability": "partial",
+            "notes": (
+                ["历史上市和成员时点证据不足，领涨仅使用本地边界数据"] if waves else []
+            )
+            + (
+                ["前复权基准可能晚于请求日，不代表历史时点可得"]
+                if entity != "sector"
+                else []
+            ),
+        },
+    }
+
+
+@app.get(PREFIX + "/stock-kline")
+def stock_kline(
+    code: str, end_date: str, level: int = 2, source_stage: str = "tushare"
+):
+    return _market_kline("stock", code, end_date, level, source_stage)
+
+
+@app.get(PREFIX + "/etf-kline")
+def etf_kline(code: str, end_date: str, level: int = 2, source_stage: str = "tushare"):
+    return _market_kline("etf", code, end_date, level, source_stage)
+
+
+@app.get(PREFIX + "/sector-kline")
+def sector_kline(
+    code: str, end_date: str, level: int = 2, source_stage: str = "tushare"
+):
+    return _market_kline("sector", code, end_date, level, source_stage)
 
 
 @app.exception_handler(ValueError)

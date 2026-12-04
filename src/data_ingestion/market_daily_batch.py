@@ -184,6 +184,11 @@ class DailyMarketCache:
         if not batch.is_complete:
             return self._reject(code, start, end, "provider_batch_invalid")
         batch.provenance["batch_source_observed_at"] = self.observed_at_utc
+        if asset_type == "exchange_etf":
+            batch.provenance["fund_factor_values"] = {
+                day.isoformat(): str(self.fund_factors[day][code]["adj_factor"])
+                for day in days
+            }
         batch.provenance["confirmed_full_day_suspensions"] = [
             day.isoformat() for day in sorted(confirmed_gaps)
         ]

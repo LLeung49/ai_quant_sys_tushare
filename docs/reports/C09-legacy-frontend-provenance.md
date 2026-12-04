@@ -1,0 +1,66 @@
+# C09 旧版前端来源记录
+
+旧提交：`bb0f96d493f6634a08a21750d96bcdd606231926`。下列哈希为固定提交原文件 SHA-256；项目副本含 API 及显示适配，仅限本地复用。
+
+| 旧版 web/src 下路径 | 原文件 SHA-256 |
+| --- | --- |
+| `features/sector-rotation/HintIcon.tsx` | `fd50ff05bf56fb2b23bf1cf79a67470e7e2edaef5412dec2dad9b0906ace9d43` |
+| `features/sector-rotation/SectorRotationPage.tsx` | `fba7c182b20e911ca3ed019eea8e0ead4ca9f9984278ed5c742d5342fce35e94` |
+| `features/sector-rotation/api.ts` | `59f3da3c86f1fb5610d10b634d1881cb39d2592d17f0965cd8e0ec2121dfc129` |
+| `features/sector-rotation/chart/LazyQuadrantChart.tsx` | `adbf48788e3662c0530c1d9970af35c282e895b3aa1a09aec817ed85b617f36a` |
+| `features/sector-rotation/chart/QuadrantChart.tsx` | `7ed22037f38bbb3dbc2fb4d006877ce823943d16e77317ce6c382088cf073686` |
+| `features/sector-rotation/chart/attentionPriority.ts` | `06b85a6ee1fc8039208cf7493bc406f0edba068c8b41b5959f7bb5050fef5e97` |
+| `features/sector-rotation/chart/echarts.ts` | `9962ffc7e97542f42cc7ec06cba9df5ecdc0b42a67999610ab6f246a8023cdc0` |
+| `features/sector-rotation/chart/quadrantOption.ts` | `c1e0680dd9271e14f5adf86ffb514e0cac5601ded255ffb75ff89371965129da` |
+| `features/sector-rotation/chart/shortTermHalo.ts` | `94bd9f765bc6f9c99a91fe25c3277cf03169d79d7604ccef782c9ca7e5c92152` |
+| `features/sector-rotation/detail/DetailSector.ts` | `5880c93b028bb1bdd494c89d545141f02db1cb6b2b33c3f536644f64d66768a1` |
+| `features/sector-rotation/detail/SectorDetailDrawer.tsx` | `2588ec63b52575b8ca5e3eaee25e8262ce33e9028dcec9c6dc30b3d81ec3dbcb` |
+| `features/sector-rotation/detail/ShortTermStripView.tsx` | `548fd1b7f866ed9fff40f9e85994312ba01e2f5cbe601ad4b1b2d35e2a0434a0` |
+| `features/sector-rotation/detail/combinationConclusion.ts` | `100f338b4306a038f0daebf9048b8df5ac3fa2a50d517f4e5611dd04b7727ac3` |
+| `features/sector-rotation/detail/shortTermStrip.ts` | `7d997bb11f15415331e985a8bc9fa47e4c4f2c229146636730c6316853e248e6` |
+| `features/sector-rotation/detail/useShortTermHistory.ts` | `6dae8478d460bb5a7de5b5499536c840f068c12e5e41deb8fe1c6a5222e0bd25` |
+| `features/sector-rotation/filters/RotationFilters.tsx` | `60c9aada65801d5229efa41a7e7e0362b44a53c9cc9af32aaa484e58cf1819fb` |
+| `features/sector-rotation/filters/TradingCalendar.tsx` | `e9d15f019729e10cb7bcba0c13f9f82c44ccae33746aad1666510569a53b15ed` |
+| `features/sector-rotation/history/LazySectorTrajectory.tsx` | `461277c3272d47f5150a1e86d935e4c8835dd237cd6555699636ad69c32ce442` |
+| `features/sector-rotation/history/LifecycleBands.tsx` | `3a4f10b31c117eee1f0cb81584455db1fd330812a674e33010fc5b2d7ca2f3f0` |
+| `features/sector-rotation/history/SectorTrajectory.tsx` | `9661d67d64256202d40ba64b2e41b3c57deb19abf1415b927ba73b528ce3d9eb` |
+| `features/sector-rotation/history/TrajectoryControls.tsx` | `2dfd1a1be571118ca755c3f3e3d8b85b6b252c168737a0436cd82bf3bc075dff` |
+| `features/sector-rotation/history/constants.ts` | `caead508bfb08fad8759d269bb7ca80f1a7cb5d71e33f121f8f5fa56686725a8` |
+| `features/sector-rotation/history/historyGaps.ts` | `064d85faafc4bcde55a5c08416e6b5c8f98b59f8f37a9f5eb7cf57c4cea9ddc2` |
+| `features/sector-rotation/history/trajectoryOption.ts` | `e6614e6d9be9a5fb77313eb624a4455d13ab69645c10f30410ebf80ae75ea80f` |
+| `features/sector-rotation/kline/KlineErrorBoundary.tsx` | `b11c4ee0dfac4709b37ab148f32adeb206cbd6ace3eb59be05cece6b82f5ebc0` |
+| `features/sector-rotation/kline/LazySectorKlineChart.tsx` | `dd4bf0adbf1278f1dad951ce91a3b375bc4133c217ed7b31ba29adfda3c6b7f6` |
+| `features/sector-rotation/kline/SectorKlineCard.tsx` | `68e8a58c08c0ae1e349eaab89f0da9086017508b3a3170edfd3dcc69650fe931` |
+| `features/sector-rotation/kline/SectorKlineChart.tsx` | `2dd8fedd7ada4b443b4143ed41256b0a57d2aaed1cd79fc1596c1f728be125b2` |
+| `features/sector-rotation/kline/SectorKlineModal.tsx` | `e4f6a8c269f79a34c203ed2e7360674eb85085b20798602927a1565945437601` |
+| `features/sector-rotation/kline/indicatorParity.ts` | `aef2b05503807eb7344de5a36e147a3ffb944c431c13936134ce28afa810f928` |
+| `features/sector-rotation/kline/klinechartRuntime.ts` | `8da8a2a6678e1aec3a78993c2a263d052ebe9e77c52cf61481d4e728cd72e60d` |
+| `features/sector-rotation/kline/sectorKlineApi.ts` | `21661eafe62d4e564600cf67445b3f0342ab34bf450daa2a304655a81156680b` |
+| `features/sector-rotation/kline/sectorKlineConfig.ts` | `55b7ceed547ece6be04e7f2a878c492e477bf5d4b22015da803a9b4b75e55d34` |
+| `features/sector-rotation/kline/useSectorKline.ts` | `dd1c519b6161ed3a6d00e04f1d623918b05e20bb5b69a9010724889e085cafa5` |
+| `features/sector-rotation/labels.ts` | `4c836dd296438e0e72afa23f55d6956a1a24cc37138a19c8de7774d7aaf1283e` |
+| `features/sector-rotation/lifecycle/derive.ts` | `1fc0c6a60d870eb4152549c1cf29850b549c17ba27c7805fa759518e8f0c5314` |
+| `features/sector-rotation/lifecycle/meta.ts` | `c76645cbb7451221912d21887dedc5aff61b440a57d1f4cc7d3123ea84dbdc89` |
+| `features/sector-rotation/ranking/SectorRanking.tsx` | `771b5c80be3c1acbe4da3409cf98fa8ac7c3b48cb9f928b01dbfe8065176a640` |
+| `features/sector-rotation/replay/ReplayControls.tsx` | `e875e62b227dd81b493e4b6fbc920b35fb839cf8472a53100a06d47d1c1e198f` |
+| `features/sector-rotation/replay/replayState.ts` | `bf1304dc93b8bbbe6579529ace0f957a421933964ed1677eeaecbc33b461acb3` |
+| `features/sector-rotation/replay/sectorTrail.ts` | `fbc3f967dfe70d30062adf1f98c5174482b588650e6cd5e3de322aae26a16f49` |
+| `features/sector-rotation/research-cockpit/ResearchStatusBadge.tsx` | `d105eba04e38844a858856f478ce7236cdc0efc410b4b6bd6fc06443642556b0` |
+| `features/sector-rotation/research-cockpit/SectorResearchCockpit.tsx` | `bf768e0b7622087dfafd8f60743d359f3b04dd17c836fc5b30d6c05bec75fe22` |
+| `features/sector-rotation/research-cockpit/api.ts` | `a2e368084d0743b69ac5116c2c381f6a4ba0d8cc63927ba895bdac8ad2bcec36` |
+| `features/sector-rotation/short_term/NextDayWatchPanel.tsx` | `f9f38bf23397c4593c37ee210f43bde0d558028f2c47b4311075ec2bb3f20a44` |
+| `features/sector-rotation/short_term/ShortTermAnomalyModule.tsx` | `5aacde88f08d415c25c7525f4cbc22196aa8548bf5b9199d05c631157b9493f6` |
+| `features/sector-rotation/short_term/ShortTermKpi.tsx` | `22ca2678dcc0896b43be56ef79e27d2087e9373630321c21aac86116a10ba316` |
+| `features/sector-rotation/short_term/ShortTermLeaders.tsx` | `9b1e3c723e1f6a9093859962445d1eb5812a9219a5be9489c4055241f1f17175` |
+| `features/sector-rotation/short_term/api.ts` | `f66421fdb0ded8b6bb13a27ce4031a09562e0af7ab1457ad32fe15344320aadb` |
+| `features/sector-rotation/short_term/labels.ts` | `709189744c6fd2067cc55a3862c8d63293951771ded2087de9f6b9fc0bb9fc22` |
+| `features/sector-rotation/short_term/nextDayWatch.ts` | `7c7d8b33027a9419ac8560f9092cedfd8431cdfcdfdc4dfac1ef19d880ad2092` |
+| `features/sector-rotation/short_term/useShortTermHaloSectors.ts` | `a2e490a48d2101bcf58a703daa227774a21b4b0fa12de36d4534317b15bacc88` |
+| `features/sector-rotation/summary/MarketSummary.tsx` | `0166ac445991b2ac64bdc075554ac4db3bf4ba435ac595c090f309c4992300e3` |
+| `features/sector-rotation/useCalendarAvailability.ts` | `e8312d0b40fd38a01fc12f620de783b64e8ba0bee4453f677a36c7cea9c0d8d1` |
+| `features/sector-rotation/useHistoryData.ts` | `599b9acbed2046a2efd38f431604b7df3a674d9f770d3eff4a70c2dab297639e` |
+| `features/sector-rotation/useReplayData.ts` | `1aaead16220f7a89971b8f886589fd6e764a7fefb01b19eb5f0ea34ea55199b8` |
+| `features/sector-rotation/useRotationData.ts` | `c410e1eb7d119b09ae4068a7107329924ba4128df96d324bb385986e002f7a26` |
+| `features/sector-rotation/workbench/frameState.ts` | `0b7f629849510b029b43e2c74f0c27c5d4c00b914398bfd26fc4d30ac7555054` |
+| `features/sector-rotation/workbench/urlState.ts` | `e20952850864bd8334333c7c1fe2d7e0a96026db7da66823c2d90690c65ef71a` |
+| `styles/globals.css` | `fd86e1d1d0887103972d89bfc9cd0382dbc3ef56c80b149749c8820db9b4f946` |

@@ -329,6 +329,26 @@ def _read_incremental_state(code, *, latest_only=False):
         conn.close()
 
 
+def _fund_increment_anchor(factors, previous_date, incoming, stored_anchor):
+    from decimal import Decimal, InvalidOperation
+
+    try:
+        if not isinstance(stored_anchor, date) or stored_anchor > previous_date:
+            raise ValueError("requires_full_reprojection")
+        required = {previous_date, *incoming}
+        if not required.issubset(factors):
+            raise ValueError("requires_full_reprojection")
+        values = [Decimal(str(factors[day])) for day in required]
+        if any(
+            not value.is_finite() or value <= 0 or value != values[0]
+            for value in values
+        ):
+            raise ValueError("requires_full_reprojection")
+        return stored_anchor
+    except (InvalidOperation, TypeError, KeyError):
+        raise ValueError("requires_full_reprojection") from None
+
+
 def _guard_tushare_increment(
     cursor,
     rows_by_mode,
@@ -337,6 +357,7 @@ def _guard_tushare_increment(
     expected,
     *,
     stock_factors=None,
+    fund_factors=None,
 ):
     """Reject a short append if its observed history changed before taking locks."""
     flat = [row for rows in rows_by_mode.values() for row in rows]
@@ -444,6 +465,13 @@ def _guard_tushare_increment(
         )
     ):
         raise ValueError("requires_full_reprojection")
+    if fund_factors is not None:
+        if source != "ts_fund_ratio_v1" or stock_factors is not None:
+            raise ValueError("requires_full_reprojection")
+        return _fund_increment_anchor(
+            fund_factors, previous_date, incoming, locked[1][-1][1]
+        )
+    return None
 
 
 def write_projection_batch(
@@ -706,6 +734,7 @@ def _write_projection_batch(
     incremental_state=None,
     observed_full_state=None,
     stock_factors=None,
+    fund_factors=None,
 ):
     if set(rows_by_mode) != set(TABLE_BY_DIVIDEND_TYPE):
         raise ValueError("all three market projections are required")
@@ -719,6 +748,7 @@ def _write_projection_batch(
     cursor = conn.cursor()
     affected = 0
     fetched_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    fund_anchor = None
     try:
         if any(
             row.get("data_source") == "tushare"
@@ -741,19 +771,22 @@ def _write_projection_batch(
                         raise ValueError("requires_full_reprojection")
             else:
                 previous_date, observed = incremental_state
-                _guard_tushare_increment(
+                fund_anchor = _guard_tushare_increment(
                     cursor,
                     rows_by_mode,
                     adjustment_asof,
                     previous_date,
                     observed,
                     stock_factors=stock_factors,
+                    fund_factors=fund_factors,
                 )
         for mode in ("none", "front", "back"):
             rows = rows_by_mode[mode]
             mode_asof = (
                 incremental_state[1][1][0][1]
                 if stock_factors is not None and mode == "front"
+                else fund_anchor
+                if fund_anchor is not None and mode == "front"
                 else adjustment_asof
             )
             if mode == "none":

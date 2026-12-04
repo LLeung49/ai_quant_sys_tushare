@@ -712,6 +712,7 @@ def _collect_one(
     observed_full_state=None,
     prefetched_batch=None,
     stock_ratio_required=False,
+    fund_factors_evidence=None,
 ):
     span = (end - start).days + 1
     safe_days = 1999 if provider == "akshare" else 3650
@@ -966,11 +967,19 @@ def _collect_one(
     elif incremental_state is None and observed_full_state is None:
         write_projection_batch(batch.rows_by_mode, basis)
     else:
+        fund_factors = fund_factors_evidence
+        if incremental_state is not None and asset_type == "exchange_etf":
+            raw_factors = batch.provenance.get("fund_factor_values")
+            if raw_factors is not None:
+                fund_factors = {
+                    date.fromisoformat(day): value for day, value in raw_factors.items()
+                }
         _write_projection_batch(
             batch.rows_by_mode,
             basis,
             incremental_state=incremental_state,
             observed_full_state=observed_full_state,
+            **({"fund_factors": fund_factors} if fund_factors is not None else {}),
         )
     if unknown_prefix:
         return "pending", "listing_date_unknown"
@@ -1653,6 +1662,7 @@ def _update_market_history(request, provider, *, report_dir=None, progress=None)
                 incremental_state = None
                 observed_full_state = None
                 prefetched_batch = None
+                fund_factors_evidence = None
                 planned_reconciliation = False
                 full_start = start
                 if provider == "tushare" and report_dir is not None and any(common):
@@ -1742,13 +1752,52 @@ def _update_market_history(request, provider, *, report_dir=None, progress=None)
                                         audit["event_lookup"] = "not_requested"
                                         evidence_overlap_checked = True
                                 else:
-                                    signal, event_dates = _daily_action_check(
-                                        TushareTransport(),
-                                        code,
-                                        assets.get(code, {}).get("asset_type"),
-                                        previous,
-                                        end,
-                                    )
+                                    if (
+                                        assets.get(code, {}).get("asset_type")
+                                        == "exchange_etf"
+                                    ):
+                                        fund_factors_evidence = {}
+                                        signal, event_dates = _daily_action_check(
+                                            TushareTransport(),
+                                            code,
+                                            "exchange_etf",
+                                            previous,
+                                            end,
+                                            factor_evidence=fund_factors_evidence,
+                                        )
+                                        if signal == "unchanged":
+                                            from .tushare_market_provider import (
+                                                TushareMarketProvider,
+                                            )
+
+                                            overlap = TushareMarketProvider(
+                                                TushareTransport(),
+                                                {code: "exchange_etf"},
+                                            ).fetch_batch(code, previous, end)
+                                            if not overlap.is_complete:
+                                                raise ValueError(
+                                                    "increment_overlap_unavailable"
+                                                )
+                                            changed = _daily_batch_prior_changed(
+                                                code, previous, overlap
+                                            )
+                                            if changed is None:
+                                                raise ValueError(
+                                                    "increment_overlap_unavailable"
+                                                )
+                                            if changed:
+                                                signal = "refresh"
+                                                audit["source_revision_detected"] = True
+                                            else:
+                                                evidence_overlap_checked = True
+                                    else:
+                                        signal, event_dates = _daily_action_check(
+                                            TushareTransport(),
+                                            code,
+                                            assets.get(code, {}).get("asset_type"),
+                                            previous,
+                                            end,
+                                        )
                                     audit["action_signal_source"] = "per_security"
                             else:
                                 signal, event_dates = cached_signal
@@ -1960,6 +2009,8 @@ def _update_market_history(request, provider, *, report_dir=None, progress=None)
                         kwargs["observed_full_state"] = observed_full_state
                     if prefetched_batch is not None:
                         kwargs["prefetched_batch"] = prefetched_batch
+                    if fund_factors_evidence is not None:
+                        kwargs["fund_factors_evidence"] = fund_factors_evidence
                     status, reason = _collect_one(
                         provider,
                         code,

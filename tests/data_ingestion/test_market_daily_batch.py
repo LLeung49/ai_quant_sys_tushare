@@ -83,6 +83,16 @@ def test_daily_batch_normalizes_stock_and_etf_without_per_code_requests():
     assert all("ts_code" not in params for _, params in source.calls)
 
 
+def test_etf_batch_retains_factor_evidence_for_each_trading_day():
+    from data_ingestion.market_daily_batch import prefetch_daily_market
+
+    cache = prefetch_daily_market(Source(), (STOCK,), (ETF,), DAYS)
+    batch = cache.batch_for(ETF, "exchange_etf", DAYS[0], DAYS[-1])
+    assert batch.provenance["fund_factor_values"] == {
+        day.isoformat(): "1" for day in DAYS
+    }
+
+
 def test_daily_batch_rejects_cross_day_anchor_or_missing_etf_row():
     from data_ingestion.market_daily_batch import prefetch_daily_market
 

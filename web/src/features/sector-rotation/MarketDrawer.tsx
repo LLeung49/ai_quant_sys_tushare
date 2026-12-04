@@ -1,0 +1,21 @@
+import { useEffect, useRef, useState } from "react";
+import { dispose, init, getSupportedIndicators, registerIndicator, type KLineData } from "klinecharts";
+import { fetchMarketKline, type SourceStage } from "./api";
+
+// EMA initialization matches the fixed legacy indicatorParity.ts.
+if (!getSupportedIndicators().includes("SYSTEM_MACD")) registerIndicator({
+  name:"SYSTEM_MACD",shortName:"MACD",calcParams:[12,26,9],
+  figures:[{key:"dif",title:"DIF: ",type:"line"},{key:"dea",title:"DEA: ",type:"line"},{key:"macd",title:"MACD: ",type:"bar",baseValue:0}],
+  calc:(bars, indicator)=>{const [fast,slow,signal]=indicator.calcParams as number[];let a=0,b=0,dea=0;return bars.map((bar,i)=>{if(i===0){a=bar.close;b=bar.close}else{a=bar.close*2/(fast+1)+a*(1-2/(fast+1));b=bar.close*2/(slow+1)+b*(1-2/(slow+1))}const dif=a-b;dea=i===0?dif:dif*2/(signal+1)+dea*(1-2/(signal+1));return {dif,dea,macd:2*(dif-dea)}})}
+});
+type Entity = "sector" | "stock" | "etf";
+type MarketData = { bars: KLineData[]; requested_end_date: string; actual_end_date: string; waves: {base_date:string;end_date:string;sector_change_pct:number;is_confirmed:boolean;leaders:{stock_code:string;change_pct:number}[]}[]; meta: {source:string;adjustment_asof:string|null;stale:boolean;skipped:number;notes:string[]} };
+export function MarketDrawer({date, level, source, onClose, initialCode=""}:{date:string;level:number;source:SourceStage;onClose:()=>void;initialCode?:string}) {
+  const [entity,setEntity]=useState<Entity>("sector"), [code,setCode]=useState(initialCode), [submitted,setSubmitted]=useState(initialCode);
+  const [windowSize,setWindowSize]=useState(120), [data,setData]=useState<MarketData|null>(null), [error,setError]=useState("");
+  const container=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")onClose()};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[onClose]);
+  useEffect(()=>{const controller=new AbortController();setData(null);setError("");if(submitted)fetchMarketKline(entity,submitted,date,level,source,controller.signal).then(setData).catch(e=>{if(e.name!=="AbortError")setError("行情不可用或读取失败")});return()=>controller.abort()},[entity,submitted,date,level,source]);
+  useEffect(()=>{if(!data||!container.current)return;const chart=init(container.current);if(!chart)return;chart.setDataLoader({getBars:({type,callback})=>callback(type==="init"?data.bars:[],false)});chart.setSymbol({ticker:submitted});chart.setPeriod({type:"day",span:1});chart.createIndicator({name:"MA",calcParams:[5,10,20,60],paneId:"candle_pane"},true);chart.createIndicator({name:"BOLL",calcParams:[20,2],paneId:"candle_pane"},true);chart.createIndicator({name:"VOL",calcParams:[5,10]});chart.createIndicator({name:"SYSTEM_MACD",calcParams:[12,26,9]});chart.setBarSpace(Math.max(1,Math.min(50,container.current.clientWidth/windowSize)));return()=>dispose(chart)},[data,windowSize]);
+  return <aside role="dialog" aria-label="行情抽屉" style={{border:"1px solid #aaa",padding:16}}><button onClick={onClose}>关闭</button><h2>行情抽屉</h2><label>类型 <select value={entity} onChange={e=>{setEntity(e.target.value as Entity);setSubmitted("");setData(null)}}><option value="sector">行业</option><option value="stock">股票</option><option value="etf">ETF</option></select></label> <label>代码 <input value={code} onChange={e=>setCode(e.target.value)} placeholder="例如 801016.SI" /></label> <button onClick={()=>setSubmitted(code.trim().toUpperCase())}>查询</button> <label>窗口 <select value={windowSize} onChange={e=>setWindowSize(Number(e.target.value))}>{[60,120,250].map(n=><option key={n} value={n}>{n}</option>)}</select></label>{error&&<p role="alert">{error}</p>}{data&&<><p>请求 {data.requested_end_date} · 最新 {data.actual_end_date} {data.meta.stale?"（数据较旧）":""} · 来源 {data.meta.source} · 前复权基准 {data.meta.adjustment_asof??"不适用"} · 跳过 {data.meta.skipped}</p>{data.meta.notes.map(x=><p key={x}>{x}</p>)}<div ref={container} style={{height:480,width:"100%"}}/>{data.waves.map((wave,i)=><p key={i}>{wave.base_date}—{wave.end_date}：{wave.sector_change_pct}% {wave.is_confirmed?"已确认":"未确认"}，领涨：{wave.leaders.map(x=>`${x.stock_code} ${x.change_pct}%`).join("、")||"不可用"}</p>)}</>}</aside>;
+}
