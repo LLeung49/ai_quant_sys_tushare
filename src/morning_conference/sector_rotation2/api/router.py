@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 
 from . import repository
+from .macd_router import router as macd_pool_router
+from .research_router import router as research_opportunities_router
 from .kline import clean_bars, detect_rising_waves, eligible_wave_leaders
 
 app = FastAPI(title="Sector Rotation Medium Term")
@@ -476,5 +478,6 @@ def short_leaders(
     }
 
 # C10 MACD pool endpoints reuse the existing application and exception handling.
-from .macd_router import router as macd_pool_router
 app.include_router(macd_pool_router)
+
+app.include_router(research_opportunities_router)

@@ -1,5 +1,11 @@
 ## 2026-12-04：C09 与 C02-M05 合并前核验
 
+C11 已完成一致性检查与只读实现，GET 仅组合 C07/C08 成功快照，不建表、不写库、不联网；正式库 2026-12-01 至 12-03 两层级均为 partial（一级 27 可计算/3 不可用，二级 120/3）。离线回归 869 passed、61 deselected；专项 91 passed，适用 Ruff 通过。详见 [C11 验收](reports/C11-sector-opportunities-acceptance.md)。旧 snapshot_mode 明确 422，C14 客户端适配未完成；当前未提交或推送。
+
+C11 原料卡已审阅，纯只读内存组合获确认；已生成 [规格](../specs/c11-build-sector-opportunities/spec.md)、[计划](../specs/c11-build-sector-opportunities/plan.md)和 [任务清单](../specs/c11-build-sector-opportunities/tasks.md)，待用户审阅。规则可合并为轻量模块；真实验收限定只读正式库 2026-12-01 至 12-03 现有 C07/C08 成功快照，不写库、不联网。未开始一致性分析、编码或实测，共享 SpecKit 指针未改。
+
+C10 已提交 `30f92a0`、合并为 `0d37c7d` 并推送 origin；收口前离线 778 passed / 61 deselected，Web 构建通过（大包提示）。已切 `feat/c11-sector-opportunities`，只读核对固定旧版并编制 [C11 原料卡](raw-materials/c11-build-sector-opportunities.md) 待审阅；按用户要求拟只读、不接财务/Repair Alpha/写入能力，未生成规格、代码或开展 C11 验收。
+
 C10 已按用户授权实现并对正式库 2026-12-01 至 12-03 两层级写入结果，保留 partial 与 pending；同日 TuShare 名单快照经用户允许只读用于 ETF 名称。API、有限浏览器样本、固定测试库与离线回归证据见 [C10 验收](reports/C10-macd-pool-acceptance.md)。当前未提交、未合并或推送；覆盖和 PIT 限制以报告为准。
 
 C10 原料卡已审阅，按用户 2026-12-04 口径完成 [规格](../specs/c10-restore-macd-pool/spec.md)、[计划](../specs/c10-restore-macd-pool/plan.md)及[任务](../specs/c10-restore-macd-pool/tasks.md)，等待任务审阅；固定旧纯函数离线对照，不拉取 AKShare 历史；授权正式库行情只读、C10 结果有限写入与浏览器验收。未实施或运行 C10 测试，未修改共享 SpecKit 指针，未提交。

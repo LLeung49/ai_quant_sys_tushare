@@ -125,3 +125,39 @@ class ShortTermRepository:
 
 
 short_term_factory = ShortTermRepository
+
+
+class OpportunityRepository:
+    """Read the two published snapshots in one read-only consistent transaction."""
+
+    def read_opportunity_inputs(self, target, level, source):
+        import pymysql
+        from data_ingestion.db_config import get_connection
+
+        _require_source_database(source)
+        short_version = 'v2_short_term_pit_v1' if source == 'tushare' else 'v2_short_term'
+        connection = get_connection()
+        try:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+                cursor.execute('SET TRANSACTION READ ONLY')
+                cursor.execute('START TRANSACTION WITH CONSISTENT SNAPSHOT')
+                rows = []
+                for table, version in (('sector_rotation_sector_daily_snapshot', 'v1'), ('sector_rotation_short_term_daily_snapshot', short_version)):
+                    cursor.execute(
+                        f"SELECT s.* FROM {table} s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.as_of_date=%s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s ORDER BY s.sector_name",
+                        ('succeeded', target, level, version, source),
+                    )
+                    rows.append(list(cursor.fetchall()))
+            def unique_run(items):
+                ids = {str(row['run_id']) for row in items}
+                if len(ids) > 1:
+                    raise ValueError('inconsistent_snapshot_runs')
+                return next(iter(ids), None)
+            return {'medium': rows[0], 'short': rows[1],
+                    'medium_run_id': unique_run(rows[0]), 'short_run_id': unique_run(rows[1])}
+        finally:
+            connection.close()
+
+
+opportunity_factory = OpportunityRepository
