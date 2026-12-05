@@ -197,3 +197,7 @@ PYTHONPATH=src .venv/bin/python 'src/pattern_detection/10-MACD全市场扫描选
 ## C10 MACD 标的池
 
 Web 的“MACD 标的池”展示 ETF、申万一级和二级的散点、排名与已有运行的真实轨迹，点击标的可打开本地行情抽屉。`--step macd_pool` 仅使用本地行情和同日 TuShare 名单快照，不联网补行情；运行会写 C10 结果表及运行日志。名单中名称不可确认或行情/复权基准不合格的 ETF 会跳过，行业历史的 partial 覆盖在页面提示。前复权为当前库保存的基准，不证明历史时点可得。旧版对照使用固定纯函数和同输入离线样例。
+
+## C11 只读板块机会
+
+`GET /api/v1/sector-rotation/research/opportunities?as_of_date=2026-12-03&level=2` 在只读事务内组合本地 C07 中期与 C08 短期成功快照，返回机会状态、来源与可用性。该结果按请求计算、不落库、不提供持久化 ID；显式 `snapshot_mode` 返回 422，现有研究驾驶舱客户端适配留给 C14。输入缺失或 partial 会明确报告，不联网补数。
