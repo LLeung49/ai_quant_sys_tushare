@@ -1,5 +1,11 @@
 ## 2026-12-04：C09 与 C02-M05 合并前核验
 
+C12 已完成一致性检查、只读 ETF 候选接口及离线回归；正式库 2026-12-01 至 12-03 检查确认 `trade_sector_etf_map` 不存在，六个截面返回 not_available、真实候选覆盖受限，未建表/写库/联网。专项与 C10/C11 回归 179 passed，全量离线 1038 passed、61 deselected，适用 Ruff 通过；详见 [C12 验收](reports/C12-etf-candidates-acceptance.md)。未提交、合并或推送。
+
+C12 原料卡已审阅；用户确认缺映射表时返回 not_available，不建表或生成映射。已生成 [规格](../specs/c12-build-etf-candidates/spec.md)、[计划](../specs/c12-build-etf-candidates/plan.md)、[任务](../specs/c12-build-etf-candidates/tasks.md)待审阅；旧 snapshot_mode 返回 422，正式验收只读。尚未进行一致性分析、业务编码或 C12 实测，共享 SpecKit 指针未改。
+
+C11 已提交 `28ceb0c`、合并为 `87a4ff1` 并推送 origin；合并前离线 869 passed / 61 deselected，适用 Ruff 通过。已切 `feat/c12-etf-candidates`，只读核对固定旧版 ETF 候选与映射，编制 [C12 原料卡](raw-materials/c12-build-etf-candidates.md) 待审阅；不写库、不联网、不生成规格或代码。
+
 C11 已完成一致性检查与只读实现，GET 仅组合 C07/C08 成功快照，不建表、不写库、不联网；正式库 2026-12-01 至 12-03 两层级均为 partial（一级 27 可计算/3 不可用，二级 120/3）。离线回归 869 passed、61 deselected；专项 91 passed，适用 Ruff 通过。详见 [C11 验收](reports/C11-sector-opportunities-acceptance.md)。旧 snapshot_mode 明确 422，C14 客户端适配未完成；当前未提交或推送。
 
 C11 原料卡已审阅，纯只读内存组合获确认；已生成 [规格](../specs/c11-build-sector-opportunities/spec.md)、[计划](../specs/c11-build-sector-opportunities/plan.md)和 [任务清单](../specs/c11-build-sector-opportunities/tasks.md)，待用户审阅。规则可合并为轻量模块；真实验收限定只读正式库 2026-12-01 至 12-03 现有 C07/C08 成功快照，不写库、不联网。未开始一致性分析、编码或实测，共享 SpecKit 指针未改。
