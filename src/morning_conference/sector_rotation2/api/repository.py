@@ -246,3 +246,61 @@ class EtfCandidateRepository:
 
 
 etf_candidate_factory = EtfCandidateRepository
+
+
+class StockTrendRepository:
+    """Read C11, members and bounded local market facts in a single read-only view."""
+
+    def read_stock_inputs(self, target, level, source, sector_name):
+        import pymysql
+        from datetime import date, timedelta
+        from data_ingestion.db_config import get_connection
+        from ..sector_opportunities import combine_opportunities
+
+        _require_source_database(source)
+        target_date = date.fromisoformat(target)
+        start = target_date - timedelta(days=365)
+        connection = get_connection()
+        try:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+                cursor.execute('SET TRANSACTION READ ONLY')
+                cursor.execute('START TRANSACTION WITH CONSISTENT SNAPSHOT')
+                upstream = _read_opportunity_inputs(cursor, target, level, source)
+                result = {'medium_run_id':upstream['medium_run_id'], 'short_run_id':upstream['short_run_id'], 'opportunities':[], 'sectors':{}}
+                if not upstream['medium_run_id'] or not upstream['short_run_id']:
+                    result['quality_reasons']=['medium_or_short_snapshot_unavailable']
+                    return result
+                result['opportunities']=combine_opportunities(upstream['medium'],upstream['short'],level=level,sector_name=sector_name)['opportunities']
+                industry_source='tushare_sw_daily_v1' if source=='tushare' else 'akshare_legacy_equal_weight_v1'
+                for sector in result['opportunities']:
+                    if sector['availability']=='not_available' or sector['feature_json'].get('playbook')!='trend_follow':
+                        continue
+                    name=sector['sector_name']
+                    cursor.execute("SELECT industry_code FROM trade_sw_industry WHERE classification_version=%s AND industry_level=%s AND industry_name=%s",('SW2021',level,name))
+                    codes=cursor.fetchall()
+                    if len(codes)!=1:
+                        result['sectors'][name]={'error':'industry_identity_unavailable'}
+                        continue
+                    code=codes[0]['industry_code']
+                    member_col='l1_code' if level==1 else 'l2_code'
+                    cursor.execute(f"SELECT stock_code,in_date,out_date,source_observed_at FROM trade_sw_member_history WHERE classification_version=%s AND {member_col}=%s AND in_date<=%s AND (out_date IS NULL OR out_date>%s) ORDER BY stock_code,in_date",('SW2021',code,target_date,start))
+                    members=list(cursor.fetchall())
+                    cursor.execute('SELECT trade_date,close_idx,coverage_status,source_observed_at FROM trade_sector_daily WHERE sector_code=%s AND sector_level=%s AND classification_version=%s AND data_source=%s AND trade_date BETWEEN %s AND %s ORDER BY trade_date',(code,level,'SW2021',industry_source,start,target_date))
+                    industry=list(cursor.fetchall())
+                    stock_codes=sorted({m['stock_code'] for m in members if m['stock_code'].endswith(('.SH','.SZ','.BJ'))})
+                    prices=[]
+                    for offset in range(0,len(stock_codes),300):
+                        subset=stock_codes[offset:offset+300]
+                        marks=','.join(['%s']*len(subset))
+                        cursor.execute(f'SELECT stock_code,trade_date,open_price,high_price,low_price,close_price,volume,amount,rebuild_source,rebuild_validation_status,adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code IN ({marks}) AND trade_date BETWEEN %s AND %s ORDER BY stock_code,trade_date',(*subset,start,target_date))
+                        prices.extend(cursor.fetchall())
+                    cursor.execute("SELECT stock_code,evidence_status FROM trade_security_daily_suspension WHERE trade_date=%s AND evidence_status IN ('confirmed','conflict')",(target_date,))
+                    suspensions={r['stock_code']:r['evidence_status'] for r in cursor.fetchall()}
+                    result['sectors'][name]={'industry_code':code,'members':members,'industry':industry,'prices':prices,'suspensions':suspensions}
+                return result
+        finally:
+            connection.close()
+
+
+stock_trend_factory = StockTrendRepository

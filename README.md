@@ -205,3 +205,5 @@ Web 的“MACD 标的池”展示 ETF、申万一级和二级的散点、排名�
 ## C12 只读 ETF 研究候选
 
 `GET /api/v1/sector-rotation/research/etf-candidates?as_of_date=2026-12-03&level=2` 只读同一一致视图中的 C11 机会、已有行业映射、C02 ETF qfq 和 C10 成功 MACD；不创建或更新映射。映射表缺失或证据不足时返回 `not_available`，不猜行业。结果内存计算，不生成持久 ID；显式旧 `snapshot_mode` 返回 422。当前正式库缺映射表，真实 ETF 候选覆盖受限。
+
+C13 趋势个股只读接口：`GET /api/v1/sector-rotation/research/stock-candidates?as_of_date=2026-12-03&level=2`。基于 C11 趋势行业和本地成员/行情临时计算，不生成持久 ID；显式 `snapshot_mode` 返回 422。持续性使用每日行业内 `rr_5` 有符号分位数加 0.5 后比较 0.70，这是用户确认的新口径。为隔离 pending，读取同日 `outputs/market_update_YYYY-MM-DD_*.json`，仅使用 updated/unchanged 的 A 股；报告缺失或无效时返回不可用。上市/停牌未知及晚到观察保留 partial，历史截面不保证严格 PIT。详细证据见 `docs/reports/C13-stock-candidates-acceptance.md`。
