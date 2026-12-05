@@ -127,37 +127,122 @@ class ShortTermRepository:
 short_term_factory = ShortTermRepository
 
 
+def _read_opportunity_inputs(cursor, target, level, source):
+    short_version = "v2_short_term_pit_v1" if source == "tushare" else "v2_short_term"
+    rows = []
+    for table, version in (("sector_rotation_sector_daily_snapshot", "v1"), ("sector_rotation_short_term_daily_snapshot", short_version)):
+        cursor.execute(
+            f"SELECT s.* FROM {table} s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.as_of_date=%s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s ORDER BY s.sector_name",
+            ("succeeded", target, level, version, source),
+        )
+        rows.append(list(cursor.fetchall()))
+    def unique_run(items):
+        ids = {str(row["run_id"]) for row in items}
+        if len(ids) > 1:
+            raise ValueError("inconsistent_snapshot_runs")
+        return next(iter(ids), None)
+    return {"medium": rows[0], "short": rows[1], "medium_run_id": unique_run(rows[0]), "short_run_id": unique_run(rows[1])}
+
+
 class OpportunityRepository:
     """Read the two published snapshots in one read-only consistent transaction."""
 
     def read_opportunity_inputs(self, target, level, source):
         import pymysql
         from data_ingestion.db_config import get_connection
+        _require_source_database(source)
+        connection = get_connection()
+        try:
+            with connection.cursor(pymysql.cursors.DictCursor) as cursor:
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+                cursor.execute("SET TRANSACTION READ ONLY")
+                cursor.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
+                return _read_opportunity_inputs(cursor, target, level, source)
+        finally:
+            connection.close()
+
+
+opportunity_factory = OpportunityRepository
+
+
+class EtfCandidateRepository:
+    """Read C11, mapping, C02 and C10 on one consistent read-only snapshot."""
+
+    def read_etf_inputs(self, target, level, source, sector_name):
+        import pymysql
+        from data_ingestion.db_config import get_connection
+        from ..sector_opportunities import combine_opportunities
+        from ..etf_candidates import valid_mapping, _date
 
         _require_source_database(source)
-        short_version = 'v2_short_term_pit_v1' if source == 'tushare' else 'v2_short_term'
         connection = get_connection()
         try:
             with connection.cursor(pymysql.cursors.DictCursor) as cursor:
                 cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
                 cursor.execute('SET TRANSACTION READ ONLY')
                 cursor.execute('START TRANSACTION WITH CONSISTENT SNAPSHOT')
-                rows = []
-                for table, version in (('sector_rotation_sector_daily_snapshot', 'v1'), ('sector_rotation_short_term_daily_snapshot', short_version)):
-                    cursor.execute(
-                        f"SELECT s.* FROM {table} s JOIN sector_rotation_run_log r ON r.run_id=s.run_id AND r.as_of_date=s.as_of_date AND r.sector_level=s.sector_level AND r.model_version=s.model_version AND r.source_stage=s.source_stage WHERE r.status=%s AND s.as_of_date=%s AND s.sector_level=%s AND s.model_version=%s AND s.source_stage=%s ORDER BY s.sector_name",
-                        ('succeeded', target, level, version, source),
-                    )
-                    rows.append(list(cursor.fetchall()))
-            def unique_run(items):
-                ids = {str(row['run_id']) for row in items}
-                if len(ids) > 1:
-                    raise ValueError('inconsistent_snapshot_runs')
-                return next(iter(ids), None)
-            return {'medium': rows[0], 'short': rows[1],
-                    'medium_run_id': unique_run(rows[0]), 'short_run_id': unique_run(rows[1])}
+                inputs = _read_opportunity_inputs(cursor, target, level, source)
+                result = {'medium_run_id':inputs['medium_run_id'], 'short_run_id':inputs['short_run_id'],
+                          'opportunities':[], 'mapping_status':None, 'mappings':[], 'prices':{}, 'macd':{}}
+                if not inputs['medium_run_id'] or not inputs['short_run_id']:
+                    result['mapping_status']='opportunity_unavailable'
+                    return result
+                result['opportunities'] = combine_opportunities(inputs['medium'], inputs['short'], level=level, sector_name=sector_name)['opportunities']
+                cursor.execute("SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=%s", ('trade_sector_etf_map',))
+                columns = {row['COLUMN_NAME'].lower() for row in cursor.fetchall()}
+                required = {'sector_level','sector_name','etf_code','mapping_type','mapping_method','effective_from','effective_to',
+                            'source_as_of_date','source_provider','mapping_version','config_hash','rank_no','quality_status','failure_reason',
+                            'window_start_date','window_end_date','price_as_of_date','price_source','universe_source','confidence_status',
+                            'lookback_trading_days','sample_count','corr','beta','r_squared','residual_vol','sector_fit_score',
+                            'exposure_weight','coverage_ratio','membership_as_of_date','constituent_as_of_date','constituent_reported_date',
+                            'holdings_age_days','freshness_status','freshness_confidence','basket_source_priority','source_reference','weight_unit','membership_asof_mode'}
+                if not columns:
+                    try:
+                        cursor.execute('SELECT 1 FROM trade_sector_etf_map LIMIT 0')
+                    except pymysql.err.ProgrammingError as exc:
+                        if exc.args and exc.args[0] == 1146:
+                            result['mapping_status'] = 'mapping_table_missing'
+                            return result
+                        raise
+                    result['mapping_status'] = 'mapping_schema_incompatible'
+                    return result
+                if not required.issubset(columns):
+                    result['mapping_status']='mapping_schema_incompatible'
+                    return result
+                cursor.execute('SELECT * FROM trade_sector_etf_map WHERE sector_level=%s AND effective_from<=%s ORDER BY sector_name,effective_from,rank_no,etf_code', (level,target))
+                mappings=list(cursor.fetchall())
+                failures={}
+                for row in mappings:
+                    if row.get('mapping_type') in ('return_mapping_quality_failure','exposure_quality_failure'):
+                        key=(row['sector_name'],row['mapping_type'])
+                        failure_date=_date(row.get('effective_from'))
+                        if failure_date and (key not in failures or failure_date > failures[key]):
+                            failures[key]=failure_date
+                seen=set()
+                for row in mappings:
+                    if sector_name and row.get('sector_name') != sector_name:
+                        continue
+                    if not valid_mapping(row,target,level):
+                        continue
+                    failure_type='return_mapping_quality_failure' if row['mapping_type']=='return_exposure_derived' else 'exposure_quality_failure'
+                    last_failure=failures.get((row['sector_name'],failure_type))
+                    if last_failure and last_failure >= _date(row['effective_from']):
+                        continue
+                    identity=(row['sector_name'],row['etf_code'])
+                    if identity in seen:
+                        raise ValueError('conflicting_etf_mapping')
+                    seen.add(identity)
+                    result['mappings'].append(row)
+                result['mapping_status']='available' if result['mappings'] else 'mapping_unavailable'
+                for code in sorted({row['etf_code'] for row in result['mappings']}):
+                    cursor.execute('SELECT trade_date,close_price,amount,rebuild_source,rebuild_validation_status,adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code=%s AND trade_date<=%s ORDER BY trade_date DESC LIMIT 20',(code,target))
+                    result['prices'][code]=list(cursor.fetchall())
+                    cursor.execute("SELECT e.is_triggered,e.run_id FROM sector_rotation_macd_entity_daily e JOIN sector_rotation_run_log r ON r.run_id=e.run_id AND r.as_of_date=e.as_of_date AND r.sector_level=e.sector_level AND r.model_version=e.model_version WHERE e.as_of_date=%s AND e.sector_level=%s AND e.model_version=%s AND e.entity_type='etf' AND e.stock_code=%s AND r.status='succeeded' AND r.source_stage=%s",(target,level,'macd_pool_v1',code,source))
+                    macd=list(cursor.fetchall())
+                    result['macd'][code]=macd[0] if len(macd)==1 else None
+                return result
         finally:
             connection.close()
 
 
-opportunity_factory = OpportunityRepository
+etf_candidate_factory = EtfCandidateRepository
