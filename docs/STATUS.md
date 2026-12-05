@@ -1,5 +1,12 @@
 ## 2026-12-04：C09 与 C02-M05 合并前核验
 
+C10 已按用户授权实现并对正式库 2026-12-01 至 12-03 两层级写入结果，保留 partial 与 pending；同日 TuShare 名单快照经用户允许只读用于 ETF 名称。API、有限浏览器样本、固定测试库与离线回归证据见 [C10 验收](reports/C10-macd-pool-acceptance.md)。当前未提交、未合并或推送；覆盖和 PIT 限制以报告为准。
+
+C10 原料卡已审阅，按用户 2026-12-04 口径完成 [规格](../specs/c10-restore-macd-pool/spec.md)、[计划](../specs/c10-restore-macd-pool/plan.md)及[任务](../specs/c10-restore-macd-pool/tasks.md)，等待任务审阅；固定旧纯函数离线对照，不拉取 AKShare 历史；授权正式库行情只读、C10 结果有限写入与浏览器验收。未实施或运行 C10 测试，未修改共享 SpecKit 指针，未提交。
+
+C09 与 C02-M05 已以提交 `409d4c9` 合并为 main 提交 `2777f0c` 并推送 origin；合并前完整离线回归 755 passed、60 deselected，Web 构建通过（已有大包提示）。已从 main 创建 `feat/c10-macd-pool`，只读核对固定旧版源码及现有依赖，编制 [C10 MACD 标的池原料卡](raw-materials/c10-restore-macd-pool.md) 待审阅；未生成规格或业务代码，未启动 C10 实测。下一步由用户审阅原料卡。
+
+
 用户审阅通过并授权提交、合入 main、推送 origin，随后从 main 建 C10 分支只编写原料卡。合并前本工作区完整离线 `.venv/bin/pytest -q`：755 passed、60 deselected、1 条既有警告；`VITE_API_BASE_URL='' npm run build --prefix web` 退出 0（有大包提示），`git diff --check` 通过。`.handoff/`、本地 handoff 技能与 outputs 不纳入提交。
 
 ## 2026-12-04：ETF 锚点对齐和浏览器复验

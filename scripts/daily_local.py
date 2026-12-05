@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-STEPS = ("market", "pattern", "macd", "members", "industry", "medium", "short")
+STEPS = ("market", "pattern", "macd", "members", "industry", "macd_pool", "medium", "short")
 
 
 def coverage(assets, tracks):
@@ -224,6 +224,11 @@ def run_step(step, target):
             )
             if result.availability == "not_available":
                 raise RuntimeError("中期轮动数据不足")
+    elif step == "macd_pool":
+        from morning_conference.sector_rotation2.run_macd_daily import run
+
+        for level in (1, 2):
+            print("MACD 标的池:", run(target.isoformat(), level), flush=True)
     elif step == "short":
         from morning_conference.sector_rotation2.short_term_rotation import (
             ShortTermRotationCommand,
