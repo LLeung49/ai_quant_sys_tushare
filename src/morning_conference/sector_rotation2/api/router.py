@@ -474,3 +474,7 @@ def short_leaders(
         "leaders": leaders,
         "meta": _short_meta(rows, level, model_version, source_stage),
     }
+
+# C10 MACD pool endpoints reuse the existing application and exception handling.
+from .macd_router import router as macd_pool_router
+app.include_router(macd_pool_router)

@@ -142,7 +142,7 @@ def test_all_plan_includes_short_after_industry(monkeypatch):
     seen = []
     monkeypatch.setattr(m, "run_step", lambda step, target: seen.append(step))
     assert m.main(["--date", "2026-12-01", "--execute"]) == 0
-    assert seen[-3:] == ["industry", "medium", "short"]
+    assert seen[-4:] == ["industry", "macd_pool", "medium", "short"]
     assert m.main(["--date", "2026-12-01", "--step", "short"]) == 0
 
 

@@ -10,8 +10,8 @@ if (!getSupportedIndicators().includes("SYSTEM_MACD")) registerIndicator({
 });
 type Entity = "sector" | "stock" | "etf";
 type MarketData = { bars: KLineData[]; requested_end_date: string; actual_end_date: string; waves: {base_date:string;end_date:string;sector_change_pct:number;is_confirmed:boolean;leaders:{stock_code:string;change_pct:number}[]}[]; meta: {source:string;adjustment_asof:string|null;stale:boolean;skipped:number;notes:string[]} };
-export function MarketDrawer({date, level, source, onClose, initialCode=""}:{date:string;level:number;source:SourceStage;onClose:()=>void;initialCode?:string}) {
-  const [entity,setEntity]=useState<Entity>("sector"), [code,setCode]=useState(initialCode), [submitted,setSubmitted]=useState(initialCode);
+export function MarketDrawer({date, level, source, onClose, initialCode="", initialEntity="sector"}:{date:string;level:number;source:SourceStage;onClose:()=>void;initialCode?:string;initialEntity?:Entity}) {
+  const [entity,setEntity]=useState<Entity>(initialEntity), [code,setCode]=useState(initialCode), [submitted,setSubmitted]=useState(initialCode);
   const [windowSize,setWindowSize]=useState(120), [data,setData]=useState<MarketData|null>(null), [error,setError]=useState("");
   const container=useRef<HTMLDivElement>(null);
   useEffect(()=>{const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")onClose()};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[onClose]);

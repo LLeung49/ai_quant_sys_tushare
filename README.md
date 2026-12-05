@@ -9,7 +9,7 @@ C02–C08 已完成 2026-12-01 目标日的阶段验收；少量 `pending`、保
 ```bash
 # 仅显示计划，不访问来源或数据库
 .venv/bin/python scripts/daily_local.py --date 2026-12-01
-# 实际请求来源并写正式库：行情 → 形态雷达 → MACD → 行业成员 → 行业日线 → 中期快照 → 短期快照
+# 实际请求来源并写正式库：行情 → 形态雷达 → MACD 扫描 → 行业成员 → 行业日线 → MACD 标的池 → 中期快照 → 短期快照
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --execute
 ```
 
@@ -21,6 +21,7 @@ C02–C08 已完成 2026-12-01 目标日的阶段验收；少量 `pending`、保
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step macd --execute
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step members --execute
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step industry --execute
+.venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step macd_pool --execute
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step medium --execute
 .venv/bin/python -u scripts/daily_local.py --date 2026-12-01 --step short --execute
 ```
@@ -192,3 +193,7 @@ PYTHONPATH=src .venv/bin/python 'src/pattern_detection/10-MACD全市场扫描选
 ```
 
 两套扫描器的脚本入口都取 **qfq 表当前最大交易日**；因此最后一条日更运行后，应先查看其 `outputs/market_update_<目标日>_*.json`，确认目标日确实已有行情与同日 `data/market_universe/` 名单，再执行扫描，避免误扫旧日期。C03 报告位于 `outputs/pattern_radar_<目标日>_*.json`，C04 报告位于 `outputs/macd_scanner_<目标日>_*.json`；逐证券 `pending`、跳过和失败要从报告核对。C02 有任何未就绪证券时可能以退出码 **2** 结束，C03/C04 结果为 `partial` 时以退出码 **1** 结束；这不抹去已成功入库或生成的候选，但也不能当作全市场无缺口。请逐条运行并检查报告，不用 `&&` 串联来判断整个流程成功；若出现全局失败或大量逐只 `failed`，先排查再推进下一交易日。C02 的历史对账和限流退避可能使单日执行较久，不要并发启动另一轮。C04 扫描会向 TuShare 请求股票成品指标，受共享限频约束；两套扫描未被统一入口自动触发，也未配置定时任务。
+
+## C10 MACD 标的池
+
+Web 的“MACD 标的池”展示 ETF、申万一级和二级的散点、排名与已有运行的真实轨迹，点击标的可打开本地行情抽屉。`--step macd_pool` 仅使用本地行情和同日 TuShare 名单快照，不联网补行情；运行会写 C10 结果表及运行日志。名单中名称不可确认或行情/复权基准不合格的 ETF 会跳过，行业历史的 partial 覆盖在页面提示。前复权为当前库保存的基准，不证明历史时点可得。旧版对照使用固定纯函数和同输入离线样例。
