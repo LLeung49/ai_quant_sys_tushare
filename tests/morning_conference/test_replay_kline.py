@@ -175,3 +175,49 @@ def test_invalid_prices_amount_and_missing_boundary_are_excluded():
         }
     ]
     assert eligible_wave_leaders(wave, members, prices) == ([], 1)
+
+
+def test_wave_repository_reads_names_without_changing_price_rows(monkeypatch):
+    from morning_conference.sector_rotation2.api import repository
+
+    queries = []
+
+    def fake_query(sql, params):
+        queries.append(sql)
+        if len(queries) == 1:
+            return [
+                {"stock_code": "600000.SH", "in_date": "2020-01-01", "out_date": None}
+            ]
+        return [
+            {
+                "stock_code": "600000.SH",
+                "stock_name": "浦发银行",
+                "trade_date": "2026-12-01",
+                "close": 10,
+            }
+        ]
+
+    monkeypatch.setattr(repository, "execute_query", fake_query)
+    members, prices = repository.SectorRotationRepository().wave_inputs(
+        "801780.SI", 1, "2026-12-01", "2026-12-03"
+    )
+    assert members[0]["stock_code"] == prices[0]["stock_code"]
+    assert "LEFT JOIN trade_stock_status" in queries[1]
+    assert "stock_name" in queries[1]
+    assert prices[0]["stock_name"] == "浦发银行"
+
+
+def test_wave_leader_name_and_code_fallback_do_not_change_order():
+    from morning_conference.sector_rotation2.api.kline import rank_wave_leaders
+
+    wave = {"base_date": "2026-11-25", "end_date": "2026-11-27"}
+    rows = [
+        {"stock_code": code, "stock_name": name, "trade_date": day, "close": close}
+        for code, name, end in (("A", "甲公司", 12), ("B", None, 11))
+        for day, close in (("2026-11-25", 10), ("2026-11-27", end))
+    ]
+    result = rank_wave_leaders(wave, rows)
+    assert [(x["stock_code"], x["stock_name"], x["change_pct"]) for x in result] == [
+        ("A", "甲公司", 20.0),
+        ("B", "B", 10.0),
+    ]

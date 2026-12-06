@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
-
-export function ResearchStatusBadge({ status = "shadow", execution = "manual_only" }: { status?: string; execution?: string }) {
-  return <span className="research-status-badge" title="研究影子输出，不代表已验证交易信号"><ShieldCheck size={13} aria-hidden="true" />{status.toUpperCase()} · {execution === "manual_only" ? "MANUAL ONLY" : execution.toUpperCase()}</span>;
+import type { Availability } from "./api";
+const labels:Record<Availability,string>={available:"可用",partial:"部分可用",not_available:"不可用"};
+export function ResearchStatusBadge({ status }: { status?:Availability }) {
+  return <span className="research-status-badge"><ShieldCheck size={13} aria-hidden="true" />只读{status ? ` · ${labels[status]}` : ""}</span>;
 }

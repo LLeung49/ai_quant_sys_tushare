@@ -1,36 +1,53 @@
 import { z } from "zod";
 
-const candidateSchema = z.object({
-  id: z.number().int(),
-  entity_code: z.string(), entity_name: z.string().optional(), sector_name: z.string().nullable().optional(), strategy_type: z.string(),
-  candidate_status: z.string(), candidate_score: z.number().nullable().optional(), rank_in_sector: z.number().nullable().optional(),
-  research_status: z.string(), validation_status: z.string(), execution_status: z.string(), model_version: z.string(),
-  config_hash: z.string(), snapshot_mode: z.string(), feature_json: z.record(z.string(), z.unknown()).or(z.array(z.unknown())),
-  reasons_json: z.array(z.unknown()), risk_flags_json: z.array(z.unknown()),
-  data_available_at: z.string().nullable().optional(), run_at: z.string().nullable().optional(),
-  execution_eligible_at: z.string().nullable().optional(), availability_basis: z.string().nullable().optional(),
-  daily_bar_entry_date: z.string().nullable().optional(), daily_bar_entry_reason: z.string().nullable().optional(),
-  is_data_quality_blocked: z.boolean().optional(),
+export type SectionType = "sector" | "etf" | "stock";
+export type Availability = "available" | "partial" | "not_available";
+export type Selection = { asOfDate: string; level: number; sectorName?: string };
+const availability = z.enum(["available", "partial", "not_available"]);
+const row = z.object({
+  sector_name: z.string(), etf_code: z.string().optional(), etf_name: z.string().nullable().optional(),
+  stock_code: z.string().optional(), stock_name: z.string().nullable().optional(),
+  candidate_status: z.string().nullable().optional(), candidate_score: z.number().nullable().optional(),
+  rank_in_sector: z.number().nullable().optional(), availability,
+  quality_reasons: z.array(z.string()).optional(), reasons_json: z.array(z.unknown()).optional(),
+  risk_flags_json: z.array(z.unknown()).optional(), feature_json: z.record(z.string(),z.unknown()).optional(),
 }).passthrough();
-export type ResearchCandidate = z.infer<typeof candidateSchema>;
-
-const response = z.object({ as_of_date: z.string(), sector_level: z.number(), snapshot_mode: z.string(), candidates: z.array(candidateSchema) });
-const summary = z.object({ as_of_date: z.string(), sector_level: z.number(), snapshot_mode: z.string(), research_status: z.string(), summary: z.record(z.string(), z.number()), source_versions: z.array(z.object({ strategy_type: z.string(), model_version: z.string(), config_hash: z.string() })).default([]) });
-const latestDate = z.object({ as_of_date: z.string().nullable(), sector_level: z.number(), snapshot_mode: z.string() });
-
+export type ResearchRow = z.infer<typeof row>;
+const response = z.object({
+  as_of_date:z.string(), sector_level:z.number(), availability,
+  opportunities:z.array(row).optional(), candidates:z.array(row).optional(),
+  quality_reasons:z.array(z.string()).optional(),
+  sectors:z.array(z.object({sector_name:z.string(),availability,quality_reasons:z.array(z.string()).optional()}).passthrough()).optional(),
+  medium_run_id:z.string().nullable().optional(), short_run_id:z.string().nullable().optional(),
+}).passthrough();
+export type ResearchSection = { availability:Availability; rows:ResearchRow[]; qualityReasons:string[]; sectors:{sector_name:string;availability:Availability;quality_reasons?:string[]}[]; mediumRunId:string|null; shortRunId:string|null };
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
-async function get(path: string, params: Record<string, string | number>) {
-  const result = await fetch(`${apiBaseUrl}${path}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`);
-  if (!result.ok) throw new Error("研究驾驶舱数据暂不可用");
-  return result.json();
+export async function fetchResearchSection(type:SectionType, selection:Selection, signal?:AbortSignal):Promise<ResearchSection> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(selection.asOfDate) || ![1,2].includes(selection.level)) throw new Error("日期或层级无效");
+  const names={sector:"opportunities",etf:"etf-candidates",stock:"stock-candidates"};
+  const params=new URLSearchParams({as_of_date:selection.asOfDate,level:String(selection.level),source_stage:"tushare"});
+  if (selection.sectorName?.trim()) params.set("sector_name",selection.sectorName.trim());
+  const result=await fetch(`${apiBaseUrl}/api/v1/sector-rotation/research/${names[type]}?${params}`,{signal});
+  if (!result.ok) throw new Error("研究数据读取失败");
+  const data=response.parse(await result.json());
+  const rows=type==="sector"?data.opportunities:data.candidates;
+  if (!rows) throw new Error("研究数据格式不完整");
+  if (rows.some(r=>type==="etf"?!r.etf_code:type==="stock"?!r.stock_code:false)) throw new Error("研究标的代码缺失");
+  return {availability:data.availability,rows,qualityReasons:data.quality_reasons??[],sectors:data.sectors??[],mediumRunId:data.medium_run_id??null,shortRunId:data.short_run_id??null};
 }
-export function fetchResearchSummary(asOfDate: string, level = 2, snapshotMode = "live_shadow") {
-  return get("/api/v1/sector-rotation/research/today-summary", { as_of_date: asOfDate, level, snapshot_mode: snapshotMode }).then((value) => summary.parse(value));
+export function sectionMessage(state:Availability,count:number):string {
+  if (count) return "";
+  return state==="available"?"无候选":state==="partial"?"数据部分可用，当前无可展示候选":"数据不可用";
 }
-export function fetchLatestResearchDate(level = 2, snapshotMode?: string) { return get("/api/v1/sector-rotation/research/latest-date", { level, ...(snapshotMode ? { snapshot_mode: snapshotMode } : {}) }).then((value) => latestDate.parse(value)); }
-export function fetchResearchCandidates(asOfDate: string, level = 2, snapshotMode = "live_shadow", strategyType?: string, sectorName?: string) {
-  const path = strategyType === "etf_core" ? "/api/v1/sector-rotation/research/etf-candidates" : strategyType === "sector_opportunity" ? "/api/v1/sector-rotation/research/opportunities" : "/api/v1/sector-rotation/research/stock-candidates";
-  return get(path, { as_of_date: asOfDate, level, snapshot_mode: snapshotMode, ...(strategyType && !["etf_core", "sector_opportunity"].includes(strategyType) ? { strategy_type: strategyType } : {}), ...(sectorName ? { sector_name: sectorName } : {}) }).then((value) => response.parse({ ...(value as object), candidates: "candidates" in (value as object) ? (value as { candidates: unknown[] }).candidates : (value as { opportunities: unknown[] }).opportunities }));
+export function resolveSectorCode(rows:{sector_name?:string;sector_code?:string|null}[],name:string):string|null {
+  const matches=rows.filter(r=>r.sector_name===name);
+  return matches.length===1 && matches[0].sector_code?.trim()?matches[0].sector_code.trim():null;
 }
-export function fetchWatchlist() { return get("/api/v1/sector-rotation/research/watchlist", { user_id: "default" }); }
-export function fetchDecisions() { return get("/api/v1/sector-rotation/research/decisions", { user_id: "default" }); }
+export function selectDate(dates:string[],current:string):string { return dates.includes(current)?current:[...dates].sort().at(-1)??""; }
+export function researchQueryKey(type:SectionType, selection:Selection) {
+  return ["research",type,selection.asOfDate,selection.level,"tushare",selection.sectorName??""] as const;
+}
+export function marketSelection(type:SectionType, row:ResearchRow, sectors:{sector_name?:string;sector_code?:string|null}[]) {
+  const code=type==="sector"?resolveSectorCode(sectors,row.sector_name):type==="etf"?row.etf_code:row.stock_code;
+  return code?.trim()?{entity:type,code:code.trim()}:null;
+}

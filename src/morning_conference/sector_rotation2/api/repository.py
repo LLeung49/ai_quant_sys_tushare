@@ -15,7 +15,7 @@ class SectorRotationRepository:
         )
         prices = list(
             execute_query(
-                f"SELECT p.stock_code,p.trade_date,p.close_price AS close,p.adjustment_asof,p.rebuild_source,p.rebuild_validation_status FROM trade_stock_daily_qfq p WHERE p.trade_date IN (%s,%s) AND p.stock_code IN (SELECT m.stock_code FROM trade_sw_member_history m WHERE m.classification_version=%s AND m.{column}=%s AND m.in_date<=%s AND (m.out_date IS NULL OR m.out_date>%s))",
+                f"SELECT p.stock_code,s.stock_name,p.trade_date,p.close_price AS close,p.adjustment_asof,p.rebuild_source,p.rebuild_validation_status FROM trade_stock_daily_qfq p LEFT JOIN trade_stock_status s ON s.stock_code=p.stock_code WHERE p.trade_date IN (%s,%s) AND p.stock_code IN (SELECT m.stock_code FROM trade_sw_member_history m WHERE m.classification_version=%s AND m.{column}=%s AND m.in_date<=%s AND (m.out_date IS NULL OR m.out_date>%s))",
                 (start, end, "SW2021", code, end, start),
             )
         )

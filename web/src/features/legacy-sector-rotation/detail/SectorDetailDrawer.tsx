@@ -347,7 +347,7 @@ export function SectorDetailDrawer({
           expandButtonRef={expandButtonRef}
           onExpand={(data) => setKlineModalSelection({ identity: currentModalIdentity, data })}
         />
-        <SectorResearchCockpit asOfDate={asOfDate} level={level} sectorName={sector.sector_name} snapshotMode={isLatestDate ? "live_shadow" : "backfill"} />
+        <SectorResearchCockpit asOfDate={asOfDate} level={level} sectorName={sector.sector_name} />
         <footer className="detail-risk">模型阶段是研究观察信号,不代表未来收益;请结合自身风险承受能力独立判断。</footer>
       </aside>
       {activeKlineModal && (

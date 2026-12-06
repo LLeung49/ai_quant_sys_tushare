@@ -66,8 +66,9 @@ export function SectorKlineChart({ bars, waves, mode, visibleCount, ariaLabel }:
           runtimeRef.current = runtime;
           runtime.setVisibleCount(visibleCountRef.current);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (!cancelled) {
+            console.error("板块 K 线初始化失败", error);
             initializationFailed = true;
             setError(true);
           }

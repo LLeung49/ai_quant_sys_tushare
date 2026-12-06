@@ -1754,3 +1754,13 @@ h1 { margin: 0; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.05; letter-s
 .sector-detail .research-cockpit-panel { margin-top: 14px; }
 .sector-detail .research-candidate-sections { grid-template-columns: 1fr; }
 @media (max-width: 720px) { .research-date-bar, .research-candidate-row { align-items: flex-start; flex-direction: column; } .research-date-note { display: none; } .research-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.research-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.research-section { min-width: 0; }
+.research-candidate-list { max-height: 640px; overflow-y: auto; }
+.short-workbench-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
+.short-workbench-tile { padding:12px; border:1px solid var(--line); border-radius:9px; color:var(--text); cursor:pointer; }
+.short-workbench-tile.is-up { background:rgba(185,54,75,.25); }
+.short-workbench-tile.is-down { background:rgba(33,146,112,.23); }
+.short-workbench-tile.is-unknown { background:rgba(100,120,140,.16); }
+.short-replay { margin-top:18px; }
+.market-only-drawer label { color:var(--muted); }
