@@ -6,10 +6,198 @@ from datetime import date, timedelta
 import importlib.util
 from pathlib import Path
 import sys
+import json
+import time
+from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-STEPS = ("market", "pattern", "macd", "members", "industry", "macd_pool", "medium", "short")
+STEPS = (
+    "market",
+    "pattern",
+    "macd",
+    "members",
+    "industry",
+    "macd_pool",
+    "medium",
+    "short",
+)
+
+
+KNOWN_ISOLATED = {"801890.SI", "801078.SI"}
+
+
+def plan_industry_windows(target, catalog, latest):
+    grouped = defaultdict(list)
+    isolated, older_gaps, unknown = [], [], []
+    floor = target - timedelta(days=61)
+    for row in catalog:
+        code, level = row["industry_code"], row["industry_level"]
+        if code in KNOWN_ISOLATED:
+            isolated.append(
+                {
+                    "code": code,
+                    "level": level,
+                    "reason": "301661.SZ 缺口，保留 partial/缺口",
+                    "latest_same_source": latest.get((code, level)),
+                    "target_row_exists": latest.get((code, level)) == target,
+                }
+            )
+            continue
+        last = latest.get((code, level))
+        if last is None:
+            unknown.append({"code": code, "level": level, "reason": "历史起点未知"})
+            start = floor
+        else:
+            if isinstance(last, str):
+                last = date.fromisoformat(last)
+            start = last + timedelta(days=1)
+            if start < floor:
+                older_gaps.append(
+                    {
+                        "code": code,
+                        "level": level,
+                        "start": start,
+                        "end": floor - timedelta(days=1),
+                    }
+                )
+                start = floor
+        while start <= target:
+            end = min(start + timedelta(days=30), target)
+            grouped[(start, end)].append(code)
+            start = end + timedelta(days=1)
+    batches = []
+    for (start, end), codes in sorted(grouped.items()):
+        for i in range(0, len(codes), 5):
+            batches.append(
+                {"start": start, "end": end, "codes": tuple(codes[i : i + 5])}
+            )
+    return {
+        "batches": batches,
+        "isolated": isolated,
+        "older_gaps": older_gaps,
+        "unknown_history": unknown,
+    }
+
+
+def inventory_preview(target):
+    import pymysql
+    from data_ingestion.db_config import _connection_options, get_connection
+
+    if _connection_options()["database"] != "ai_quant_sys_tushare":
+        raise RuntimeError("日常任务只支持正式业务库 ai_quant_sys_tushare")
+    conn = get_connection()
+    try:
+        with conn.cursor(pymysql.cursors.DictCursor) as cur:
+            cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
+            cur.execute(
+                "SELECT industry_code,industry_level FROM trade_sw_industry WHERE classification_version=%s AND industry_level IN (1,2) AND is_published=1 ORDER BY industry_code",
+                ("SW2021",),
+            )
+            catalog = list(cur.fetchall())
+            cur.execute(
+                "SELECT sector_code,sector_level,MAX(trade_date) AS latest FROM trade_sector_daily WHERE classification_version=%s AND data_source=%s AND trade_date<=%s GROUP BY sector_code,sector_level",
+                ("SW2021", "tushare_sw_daily_v1", target),
+            )
+            latest = {
+                (r["sector_code"], r["sector_level"]): r["latest"]
+                for r in cur.fetchall()
+            }
+            cur.execute(
+                "SELECT MIN(source_observed_at) AS earliest_observation, MAX(source_observed_at) AS latest_observation, COUNT(*) AS member_rows FROM trade_sw_member_history WHERE classification_version=%s AND in_date<=%s AND (out_date IS NULL OR out_date>%s)",
+                ("SW2021", target, target),
+            )
+            members = cur.fetchone()
+            cur.execute(
+                "SELECT MAX(trade_date) AS latest FROM trade_stock_daily_raw WHERE trade_date<=%s",
+                (target,),
+            )
+            stock = cur.fetchone()
+            cur.execute(
+                "SELECT COUNT(*) AS target_rows FROM trade_stock_daily_raw WHERE trade_date=%s",
+                (target,),
+            )
+            stock_count = cur.fetchone()
+            plan = plan_industry_windows(target, catalog, latest)
+            plan.update(
+                target=target,
+                catalog_count=len(catalog),
+                member_observation=members,
+                latest_stock=stock,
+                target_stock=stock_count,
+                request_estimate={
+                    "c06_sw_daily_logical_if_completed": sum(
+                        len(b["codes"]) for b in plan["batches"]
+                    ),
+                    "c06_stock_basic_per_nonempty_member_batch": "6至9次；无成员时0次，失败可能提前停止",
+                    "c06_stock_basic_planned_no_fallback_upper": 9
+                    * len(plan["batches"]),
+                    "full_workflow_and_retries": "未知：C02、名单、实际成员、个体隔离复试及重试尚未盘点",
+                },
+                inventory_mode="只读一致视图",
+            )
+            return plan
+    finally:
+        conn.close()
+
+
+def execute_industry_batches(plan, run_batch):
+    missing = []
+
+    def collect(batch, result):
+        print("行业日线:", batch, result.coverage_status, flush=True)
+        if result.coverage_status == "failed":
+            raise RuntimeError("行业日线计算失败，停止后续步骤")
+        returned = {bar.sector_code for bar in result.bars}
+        return [
+            {
+                "code": code,
+                "start": batch["start"],
+                "end": batch["end"],
+                "reason": "source_no_bar_in_result",
+            }
+            for code in batch["codes"]
+            if code not in returned
+        ]
+
+    for batch in plan["batches"]:
+        try:
+            result = run_batch(batch)
+        except ValueError as exc:
+            if str(exc) != "source_empty" or len(batch["codes"]) == 1:
+                raise
+            # sw_daily reports source_empty without identifying a symbol. Only
+            # isolate after another symbol in the same window succeeds.
+            succeeded = 0
+            individual_missing = []
+            for code in batch["codes"]:
+                single = {**batch, "codes": (code,)}
+                try:
+                    individual = run_batch(single)
+                except ValueError as inner:
+                    if str(inner) != "source_empty":
+                        raise
+                    individual_missing.append(
+                        {
+                            "code": code,
+                            "start": batch["start"],
+                            "end": batch["end"],
+                            "reason": "source_empty",
+                        }
+                    )
+                    continue
+                local_missing = collect(single, individual)
+                individual_missing.extend(local_missing)
+                if not local_missing:
+                    succeeded += 1
+            if not succeeded:
+                raise ValueError("source_empty") from exc
+            missing.extend(individual_missing)
+        else:
+            missing.extend(collect(batch, result))
+    return missing
 
 
 def coverage(assets, tracks):
@@ -171,38 +359,27 @@ def run_step(step, target):
             prepare_sector_market_data,
         )
 
-        rows = execute_query(
-            "SELECT industry_code FROM trade_sw_industry WHERE classification_version='SW2021' AND industry_level IN (1,2) AND is_published=1 ORDER BY industry_code"
+        plan = inventory_preview(target)
+        print(
+            "行业计划:", json.dumps(plan, ensure_ascii=False, default=str), flush=True
         )
-        codes = tuple(row["industry_code"] for row in rows)
-        if not codes:
-            raise RuntimeError("没有已发布行业")
-        dates = execute_query(
-            "SELECT sector_code, MAX(trade_date) AS latest FROM trade_sector_daily WHERE trade_date < %s GROUP BY sector_code",
-            (target,),
+        if not plan["catalog_count"] or not plan["member_observation"]["member_rows"]:
+            raise RuntimeError("缺少已发布行业或成员证据")
+        missing = execute_industry_batches(
+            plan,
+            lambda batch: prepare_sector_market_data(
+                SectorMarketCommand(
+                    batch["start"], batch["end"], batch["codes"], "tushare"
+                )
+            ),
         )
-        latest = {row["sector_code"]: row["latest"] for row in dates}
-        for offset in range(0, len(codes), 5):
-            batch = codes[offset : offset + 5]
-            start = min(
-                (latest[code] + timedelta(days=1) if latest.get(code) else target)
-                for code in batch
-            )
-            if (target - start).days > 31:
-                raise RuntimeError("行业库存落后超过 31 天，请先人工确认补数范围")
-            result = prepare_sector_market_data(
-                SectorMarketCommand(start, target, batch, "tushare")
-            )
+        if plan["isolated"] or plan["older_gaps"] or plan["unknown_history"] or missing:
             print(
-                "行业日线:",
-                offset + len(batch),
-                "/",
-                len(codes),
-                result.coverage_status,
+                "行业总体: partial（存在隔离或历史缺口）",
+                "未返回行业:",
+                missing,
                 flush=True,
             )
-            if result.coverage_status == "failed":
-                raise RuntimeError("行业日线计算失败")
     elif step == "medium":
         from morning_conference.sector_rotation2.medium_term_rotation import (
             MediumTermRotationQuery,
@@ -271,7 +448,21 @@ def main(argv=None):
     parser.add_argument(
         "--execute", action="store_true", help="实际请求数据并写入正式业务库"
     )
+    parser.add_argument(
+        "--refresh-members", action="store_true", help="all 时显式刷新成员"
+    )
+    parser.add_argument(
+        "--inventory-preview", action="store_true", help="仅只读盘点本地行业库存"
+    )
     args = parser.parse_args(argv)
+    if args.refresh_members and args.step != "all":
+        parser.error("--refresh-members 仅支持 --step all")
+    if args.inventory_preview and (
+        args.execute or args.step not in ("all", "industry")
+    ):
+        parser.error(
+            "--inventory-preview 仅支持 all/industry 且不能与 --execute 同时使用"
+        )
     try:
         target = date.fromisoformat(args.date)
         if target > date.today():
@@ -279,7 +470,11 @@ def main(argv=None):
     except ValueError as exc:
         print(f"日期错误: {exc}", file=sys.stderr)
         return 2
-    selected = STEPS if args.step == "all" else (args.step,)
+    selected = (
+        tuple(s for s in STEPS if s != "members" or args.refresh_members)
+        if args.step == "all"
+        else (args.step,)
+    )
     print(
         "计划:",
         target,
@@ -287,6 +482,17 @@ def main(argv=None):
         "（执行）" if args.execute else "（仅预览）",
         flush=True,
     )
+    if args.inventory_preview:
+        try:
+            print(
+                "只读库存预演:",
+                json.dumps(inventory_preview(target), ensure_ascii=False, default=str),
+                flush=True,
+            )
+        except Exception as exc:
+            print(f"只读预演失败: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if not args.execute:
         return 0
     import os
@@ -295,7 +501,9 @@ def main(argv=None):
     try:
         for step in selected:
             print(f"\n开始 {step}", flush=True)
+            started = time.monotonic()
             run_step(step, target)
+            print(f"完成 {step}: 耗时 {time.monotonic() - started:.2f} 秒", flush=True)
     except Exception as exc:
         print(f"停止于 {step}: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
