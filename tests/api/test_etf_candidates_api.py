@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from morning_conference.sector_rotation2.api import repository
 from morning_conference.sector_rotation2.api.router import app
@@ -264,7 +265,20 @@ def test_hidden_table_permission_error_not_misreported(monkeypatch):
         )
 
 
-def test_existing_mapping_path_and_newer_failure(monkeypatch):
+@pytest.mark.parametrize(
+    "macd_name,fallback_name,expected_name,macd_present",
+    [
+        ("C10名称", "备用名称", "C10名称", True),
+        (None, "备用名称", "备用名称", True),
+        (None, "备用名称", "备用名称", False),
+        (None, None, None, True),
+        ("   ", "备用名称", "备用名称", True),
+        ("510300.SH", "510300.SH", None, True),
+    ],
+)
+def test_existing_mapping_path_and_newer_failure(
+    monkeypatch, macd_name, fallback_name, expected_name, macd_present
+):
     from datetime import date, timedelta
     from data_ingestion import db_config
     from morning_conference.sector_rotation2 import data_loader
@@ -360,7 +374,13 @@ def test_existing_mapping_path_and_newer_failure(monkeypatch):
                     for i in range(20)
                 ]
             if "FROM sector_rotation_macd_entity_daily" in sql:
-                return [{"is_triggered": 1, "run_id": "c10"}]
+                return (
+                    [{"is_triggered": 1, "run_id": "c10", "stock_name": macd_name}]
+                    if macd_present
+                    else []
+                )
+            if "FROM trade_stock_status" in sql:
+                return [{"stock_name": fallback_name}] if fallback_name else []
             raise AssertionError(sql)
 
     class Connection:
@@ -386,9 +406,18 @@ def test_existing_mapping_path_and_newer_failure(monkeypatch):
     )
 
     response = combine_etf_candidates(inputs, "2026-12-03", 2)
-    assert response["candidates"][0]["candidate_status"] == "ready"
-    assert response["candidates"][0]["feature_json"]["macd_run_id"] == "c10"
-    assert len(conn.cur.commands) == 9
+    assert response["candidates"][0]["candidate_status"] == (
+        "ready" if macd_present else None
+    )
+    assert response["candidates"][0]["etf_name"] == expected_name
+    assert response["candidates"][0]["feature_json"]["macd_run_id"] == (
+        "c10" if macd_present else None
+    )
+    assert len(conn.cur.commands) == (
+        9
+        if macd_name and macd_name.strip() and macd_name.strip() != "510300.SH"
+        else 10
+    )
     conn2 = Connection(True)
     monkeypatch.setattr(db_config, "get_connection", lambda: conn2)
     blocked = repository.EtfCandidateRepository().read_etf_inputs(

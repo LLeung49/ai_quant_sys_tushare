@@ -183,7 +183,7 @@ class EtfCandidateRepository:
                 cursor.execute('START TRANSACTION WITH CONSISTENT SNAPSHOT')
                 inputs = _read_opportunity_inputs(cursor, target, level, source)
                 result = {'medium_run_id':inputs['medium_run_id'], 'short_run_id':inputs['short_run_id'],
-                          'opportunities':[], 'mapping_status':None, 'mappings':[], 'prices':{}, 'macd':{}}
+                          'opportunities':[], 'mapping_status':None, 'mappings':[], 'prices':{}, 'macd':{}, 'etf_names':{}}
                 if not inputs['medium_run_id'] or not inputs['short_run_id']:
                     result['mapping_status']='opportunity_unavailable'
                     return result
@@ -237,9 +237,15 @@ class EtfCandidateRepository:
                 for code in sorted({row['etf_code'] for row in result['mappings']}):
                     cursor.execute('SELECT trade_date,close_price,amount,rebuild_source,rebuild_validation_status,adjustment_asof FROM trade_stock_daily_qfq WHERE stock_code=%s AND trade_date<=%s ORDER BY trade_date DESC LIMIT 20',(code,target))
                     result['prices'][code]=list(cursor.fetchall())
-                    cursor.execute("SELECT e.is_triggered,e.run_id FROM sector_rotation_macd_entity_daily e JOIN sector_rotation_run_log r ON r.run_id=e.run_id AND r.as_of_date=e.as_of_date AND r.sector_level=e.sector_level AND r.model_version=e.model_version WHERE e.as_of_date=%s AND e.sector_level=%s AND e.model_version=%s AND e.entity_type='etf' AND e.stock_code=%s AND r.status='succeeded' AND r.source_stage=%s",(target,level,'macd_pool_v1',code,source))
+                    cursor.execute("SELECT e.is_triggered,e.run_id,e.stock_name FROM sector_rotation_macd_entity_daily e JOIN sector_rotation_run_log r ON r.run_id=e.run_id AND r.as_of_date=e.as_of_date AND r.sector_level=e.sector_level AND r.model_version=e.model_version WHERE e.as_of_date=%s AND e.sector_level=%s AND e.model_version=%s AND e.entity_type='etf' AND e.stock_code=%s AND r.status='succeeded' AND r.source_stage=%s",(target,level,'macd_pool_v1',code,source))
                     macd=list(cursor.fetchall())
                     result['macd'][code]=macd[0] if len(macd)==1 else None
+                    name = str(macd[0].get('stock_name') or '').strip() if len(macd)==1 else ''
+                    if not name or name == code:
+                        cursor.execute('SELECT stock_name FROM trade_stock_status WHERE stock_code=%s', (code,))
+                        fallback = list(cursor.fetchall())
+                        name = str(fallback[0].get('stock_name') or '').strip() if len(fallback)==1 else ''
+                    result['etf_names'][code] = name if name and name != code else None
                 return result
         finally:
             connection.close()
