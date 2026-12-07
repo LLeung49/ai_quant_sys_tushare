@@ -179,7 +179,7 @@ PYTHONPATH=src .venv/bin/python scripts/sync_c05_industry_members.py --as-of-dat
 
 截至 **2026-11-24 20:34 CST** 的正式库只读查询，raw/qfq/bfq 三表的最新日期均为 **2026-11-19**，当日各有 7,291 只；2026-11-20 及之后尚无入库行。以下命令在项目根目录运行，使用被忽略的本地 `.env` 或环境变量中的正式库 `DATABASE_URL`、`TUSHARE_TOKEN` 和 HTTPS `TUSHARE_API_URL`，不要将凭据写进命令。当前没有正在运行的本项目采集/扫描进程（同一时间点的本机进程检查）；开始前仍应自行确认没有其他终端正在运行同一任务。
 
-目前没有 C15 的统一每日入口。**按交易日顺序分别执行 C02，再运行 C03、C04**；下面三个日期用于补齐本机已落后的 11 月 20、23、24 日。每条同步命令都会刷新名单并写项目正式库，不能并发执行。之后日常只需将 `--target-date` 换成新的已收盘交易日执行一轮。
+以下是保留的历史单模块命令。日常优先使用 C15 统一入口；旧例子中的日期仅供查阅，不应直接重跑。
 
 C02 在交互式终端的 stderr 使用单行 `tqdm` 进度条；重定向或后台运行时改为低频 `daily_progress` 文本快照（启动、每 100 只或 60 秒、结束），不会再逐证券打印开始/结束两行。stdout 仍只保留最终 JSON，逐证券结果和业务是否通过仍以 `outputs/market_update_*.json` 报告为准；进度达到 100% 只表示循环结束，不代表全市场验收通过。此改动只对修改后新启动的进程生效，不会热更新已经运行的同步任务。
 
@@ -192,7 +192,7 @@ PYTHONPATH=src .venv/bin/python 'src/pattern_detection/9-形态选股雷达.py'
 PYTHONPATH=src .venv/bin/python 'src/pattern_detection/10-MACD全市场扫描选股.py'
 ```
 
-两套扫描器的脚本入口都取 **qfq 表当前最大交易日**；因此最后一条日更运行后，应先查看其 `outputs/market_update_<目标日>_*.json`，确认目标日确实已有行情与同日 `data/market_universe/` 名单，再执行扫描，避免误扫旧日期。C03 报告位于 `outputs/pattern_radar_<目标日>_*.json`，C04 报告位于 `outputs/macd_scanner_<目标日>_*.json`；逐证券 `pending`、跳过和失败要从报告核对。C02 有任何未就绪证券时可能以退出码 **2** 结束，C03/C04 结果为 `partial` 时以退出码 **1** 结束；这不抹去已成功入库或生成的候选，但也不能当作全市场无缺口。请逐条运行并检查报告，不用 `&&` 串联来判断整个流程成功；若出现全局失败或大量逐只 `failed`，先排查再推进下一交易日。C02 的历史对账和限流退避可能使单日执行较久，不要并发启动另一轮。C04 扫描会向 TuShare 请求股票成品指标，受共享限频约束；两套扫描未被统一入口自动触发，也未配置定时任务。
+两套扫描器的脚本入口都取 **qfq 表当前最大交易日**；因此最后一条日更运行后，应先查看其 `outputs/market_update_<目标日>_*.json`，确认目标日确实已有行情与同日 `data/market_universe/` 名单，再执行扫描，避免误扫旧日期。C03 报告位于 `outputs/pattern_radar_<目标日>_*.json`，C04 报告位于 `outputs/macd_scanner_<目标日>_*.json`；逐证券 `pending`、跳过和失败要从报告核对。C02 有任何未就绪证券时可能以退出码 **2** 结束，C03/C04 结果为 `partial` 时以退出码 **1** 结束；这不抹去已成功入库或生成的候选，但也不能当作全市场无缺口。请逐条运行并检查报告，不用 `&&` 串联来判断整个流程成功；若出现全局失败或大量逐只 `failed`，先排查再推进下一交易日。C02 的历史对账和限流退避可能使单日执行较久，不要并发启动另一轮。C04 扫描会向 TuShare 请求股票成品指标，受共享限频约束；未配置定时任务。
 
 ## C10 MACD 标的池
 
@@ -209,3 +209,9 @@ Web 的“MACD 标的池”展示 ETF、申万一级和二级的散点、排名�
 C13 趋势个股只读接口：`GET /api/v1/sector-rotation/research/stock-candidates?as_of_date=2026-12-03&level=2`。基于 C11 趋势行业和本地成员/行情临时计算，不生成持久 ID；显式 `snapshot_mode` 返回 422。持续性使用每日行业内 `rr_5` 有符号分位数加 0.5 后比较 0.70，这是用户确认的新口径。为隔离 pending，读取同日 `outputs/market_update_YYYY-MM-DD_*.json`，仅使用 updated/unchanged 的 A 股；报告缺失或无效时返回不可用。上市/停牌未知及晚到观察保留 partial，历史截面不保证严格 PIT。详细证据见 `docs/reports/C13-stock-candidates-acceptance.md`。
 
 研究驾驶舱入口提供板块机会、ETF 候选和趋势个股三个只读区块，可选日期、层级和精确行业，使用已有行情抽屉。历史日期基于当前本地数据即时计算，并非冻结研究记录；记录、自选和决策不可用。ETF 映射缺失或股票质量报告不足时显示不可用或 partial，详见 `docs/reports/C14-research-cockpit-acceptance.md`。
+
+## C15 每日入口
+
+`.venv/bin/python scripts/daily_local.py --date YYYY-MM-DD` 只显示计划；`--inventory-preview` 只读本机库存，不请求来源。核实交易日、来源数据和范围后，追加 `--execute` 才执行并写库；`--step` 可选单步，默认 all 不刷新 members，需显式 `--refresh-members` 或 `--step members`。健康行业相同窗口最多 5 个合批，单窗最多 31 自然日，每行业本次最多最近 62 日，更早缺口不自动补；801890.SI 与 801078.SI 是同一对已知隔离行业。各步骤独立提交，partial 和故障需结合报告核对。
+
+2026-12-04 首次正式流程中途因来源上市状态冲突停止，经用户确认修复后分步恢复，未证明一次 uninterrupted 全链。真实回读及页面抽验限制见 `docs/reports/C15-daily-workflow-acceptance.md`。

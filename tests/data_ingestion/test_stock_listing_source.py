@@ -231,3 +231,32 @@ def test_partial_mode_still_rejects_malformed_nonempty_response(monkeypatch):
     )
     with pytest.raises(ValueError, match="listing_reference_fields"):
         source.fetch_stock_listing_intervals(("000001.SZ",), allow_incomplete=True)
+
+
+def test_listed_with_future_delist_uses_shanghai_observation_date():
+    from datetime import date, datetime, timezone
+    import pytest
+    from data_ingestion.stock_listing_source import _parse_row, is_listed_on
+
+    row = {
+        "ts_code": "688496.SH",
+        "exchange": "SSE",
+        "list_status": "L",
+        "list_date": "20221228",
+        "delist_date": "20261211",
+    }
+    observed = datetime(2026, 12, 6, 8, 0, tzinfo=timezone.utc)
+    interval = _parse_row(row, observed)
+    assert is_listed_on(interval, date(2026, 12, 4))
+    assert not is_listed_on(interval, date(2026, 12, 11))
+    for status, end in (("L", "20261206"), ("L", "20261205"), ("P", "20261211")):
+        with pytest.raises(ValueError, match="listing_status_date_conflict"):
+            _parse_row({**row, "list_status": status, "delist_date": end}, observed)
+    # At 16:30 UTC Shanghai has crossed into 12-07, so 12-07 is not future.
+    with pytest.raises(ValueError, match="listing_status_date_conflict"):
+        _parse_row(
+            {**row, "delist_date": "20261207"},
+            datetime(2026, 12, 6, 16, 30, tzinfo=timezone.utc),
+        )
+    with pytest.raises(ValueError, match="listing_interval_invalid"):
+        _parse_row({**row, "delist_date": "invalid"}, observed)

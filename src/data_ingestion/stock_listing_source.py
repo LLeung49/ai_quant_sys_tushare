@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 import re
 from threading import RLock, get_ident
+from zoneinfo import ZoneInfo
 
 from data_ingestion import tushare_transport
 from data_ingestion.tushare_transport import TushareTransport
@@ -97,11 +98,16 @@ def _parse_row(row, observed):
     end = row["delist_date"]
     if status == "D" and not end:
         raise ValueError("delist_date_missing")
-    if status in {"L", "P"} and end:
+    end_date = _date(end) if end else None
+    if status == "P" and end_date:
         raise ValueError("listing_status_date_conflict")
-    return StockListingInterval(
-        code, _date(row["list_date"]), _date(end) if end else None, observed
-    )
+    if status == "L" and end_date:
+        if (
+            observed.tzinfo is None
+            or end_date <= observed.astimezone(ZoneInfo("Asia/Shanghai")).date()
+        ):
+            raise ValueError("listing_status_date_conflict")
+    return StockListingInterval(code, _date(row["list_date"]), end_date, observed)
 
 
 def fetch_stock_listing_intervals(
