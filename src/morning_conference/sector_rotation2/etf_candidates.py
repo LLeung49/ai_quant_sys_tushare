@@ -260,7 +260,7 @@ def combine_etf_candidates(inputs, target, level, sector_name=None):
                 "sector_name": name,
                 "sector_level": level,
                 "etf_code": code,
-                "etf_name": None,
+                "etf_name": inputs.get("etf_names", {}).get(code),
                 "candidate_status": status,
                 "candidate_score": None,
                 "feature_json": {
