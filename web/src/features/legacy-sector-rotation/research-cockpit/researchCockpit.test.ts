@@ -125,3 +125,15 @@ it("行业快照旧日期晚返回仍不能污染新日期代码",async()=>{
   const current=client.getQueryData<{sectors:{sector_name:string;sector_code:string}[]}>(nextKey)!;
   expect(resolveSectorCode(current.sectors,"A")).toBe("801002.SI");
 });
+
+it("ETF 候选显示接口提供的统计关联说明",async()=>{
+  const React=await import("react");
+  const {renderToStaticMarkup}=await import("react-dom/server");
+  const {QueryClient,QueryClientProvider}=await import("@tanstack/react-query");
+  const {SectorResearchCockpit}=await import("./SectorResearchCockpit");
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  const sel={asOfDate:"2026-12-04",level:2};
+  client.setQueryData(researchQueryKey("etf",sel),{availability:"partial",rows:[{sector_name:"A",etf_code:"510300.SH",availability:"partial",candidate_status:"wait_timing",feature_json:{mapping_note:"统计关联，非持仓或官方归属"}}],qualityReasons:[],sectors:[],mediumRunId:null,shortRunId:null});
+  const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client},React.createElement(SectorResearchCockpit,{asOfDate:sel.asOfDate,level:sel.level})));
+  expect(html).toContain("统计关联，非持仓或官方归属");
+});

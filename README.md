@@ -204,7 +204,7 @@ Web 的“MACD 标的池”展示 ETF、申万一级和二级的散点、排名�
 
 ## C12 只读 ETF 研究候选
 
-`GET /api/v1/sector-rotation/research/etf-candidates?as_of_date=2026-12-03&level=2` 只读同一一致视图中的 C11 机会、已有行业映射、C02 ETF qfq 和 C10 成功 MACD；不创建或更新映射。映射表缺失或证据不足时返回 `not_available`，不猜行业。结果内存计算，不生成持久 ID；显式旧 `snapshot_mode` 返回 422。当前正式库缺映射表，真实 ETF 候选覆盖受限。
+`GET /api/v1/sector-rotation/research/etf-candidates?as_of_date=2026-12-04&level=2` 只读同一一致视图中的 C11 机会、已有行业映射、C02 ETF qfq 和 C10 成功 MACD；不创建或更新映射。结果内存计算，不生成持久 ID；显式旧 `snapshot_mode` 返回 422。2026-12-04 的二级收益统计关联映射已入库，表示走势关联而非真实持仓或官方归属；一级和缺有效映射日期仍不可用。
 
 C13 趋势个股只读接口：`GET /api/v1/sector-rotation/research/stock-candidates?as_of_date=2026-12-03&level=2`。基于 C11 趋势行业和本地成员/行情临时计算，不生成持久 ID；显式 `snapshot_mode` 返回 422。持续性使用每日行业内 `rr_5` 有符号分位数加 0.5 后比较 0.70，这是用户确认的新口径。为隔离 pending，读取同日 `outputs/market_update_YYYY-MM-DD_*.json`，仅使用 updated/unchanged 的 A 股；报告缺失或无效时返回不可用。上市/停牌未知及晚到观察保留 partial，历史截面不保证严格 PIT。详细证据见 `docs/reports/C13-stock-candidates-acceptance.md`。
 
@@ -215,3 +215,7 @@ C13 趋势个股只读接口：`GET /api/v1/sector-rotation/research/stock-candi
 `.venv/bin/python scripts/daily_local.py --date YYYY-MM-DD` 只显示计划；`--inventory-preview` 只读本机库存，不请求来源。核实交易日、来源数据和范围后，追加 `--execute` 才执行并写库；`--step` 可选单步，默认 all 不刷新 members，需显式 `--refresh-members` 或 `--step members`。健康行业相同窗口最多 5 个合批，单窗最多 31 自然日，每行业本次最多最近 62 日，更早缺口不自动补；801890.SI 与 801078.SI 是同一对已知隔离行业。各步骤独立提交，partial 和故障需结合报告核对。
 
 2026-12-04 首次正式流程中途因来源上市状态冲突停止，经用户确认修复后分步恢复，未证明一次 uninterrupted 全链。真实回读及页面抽验限制见 `docs/reports/C15-daily-workflow-acceptance.md`。
+
+## C12-M01 ETF 行业统计映射
+
+运行 `.venv/bin/python scripts/build_sector_etf_map.py --date YYYY-MM-DD` 可只读预演；正式库建表或追加 `--execute --plan-digest <预演摘要>` 写入前须核对日期与范围并取得明确授权。输出的 `source_provider` 与 `price_source` 标识本地组合数据集，报告分别列出 ETF 和行业物理来源及复权锚点；不接入每日入口或自动定时。按行业独立事务提交，运行失败时应先核对实际已提交范围。2026-12-04 二级映射与接口回读见 `docs/reports/C12-M01-sector-etf-map-acceptance.md`。
