@@ -201,3 +201,67 @@ def test_export_matches_frozen_legacy_rows_columns_and_csv(
             content = (tmp_path / "outputs" / name).read_bytes()
             assert content.startswith(b"\xef\xbb\xbf")
             assert content.decode("utf-8-sig") == expected
+
+
+def test_daily_summary_preserves_full_candidate_csv(
+    radar, monkeypatch, tmp_path, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    records = []
+    assets = {}
+    names = {}
+    for i in range(292):
+        code = f"{600000 + i:06d}.SH" if i < 195 else f"{510000 + i:06d}.SH"
+        assets[code] = "a_share" if i < 195 else "exchange_etf"
+        names[code] = f"名称{i}"
+        records.append(
+            {
+                "code": code,
+                "close": 10.0,
+                "change_pct": 0.0,
+                "vol_ratio": 2.0,
+                "macd": -1.0,
+                "combined": False,
+                "divergence_info": None,
+                "bullish_patterns": [("锤子线", "CDLHAMMER", 100)],
+            }
+        )
+    scan = {
+        "scan_date": "2026-12-07",
+        "names": names,
+        "asset_types": assets,
+        "combined": [],
+        "divergence": [],
+        "patterns": records,
+    }
+    radar.export_candidate_pool(scan)
+    old_output = capsys.readouterr().out
+    paths = sorted((tmp_path / "outputs").glob("*.csv"))
+    old_bytes = [p.read_bytes() for p in paths]
+    radar.export_candidate_pool(scan, show_details=False)
+    summary = capsys.readouterr().out
+    assert [p.read_bytes() for p in paths] == old_bytes
+    assert "名称0" in old_output and "名称0" not in summary
+    assert "195" in summary and "97" in summary
+
+
+def test_single_type_summary_and_csv_failure(radar, monkeypatch, tmp_path, capsys):
+    import json
+
+    path = Path(__file__).parents[1] / "fixtures/c03/pattern_radar_cases.json"
+    scan = json.loads(path.read_text(encoding="utf-8"))["export_case"]["input"]
+    for key in ("combined", "divergence", "patterns"):
+        scan[key] = [row for row in scan[key] if row["code"] != "510300.SH"]
+    scan["asset_types"] = {f"60000{i}.SH": "a_share" for i in range(1, 4)}
+    monkeypatch.chdir(tmp_path)
+    assert radar.export_candidate_pool(scan, show_details=False) is not None
+    output = capsys.readouterr().out
+    assert "个股:" in output and "ETF/基金:" not in output
+    assert len(list((tmp_path / "outputs").glob("*.csv"))) == 1
+
+    def fail_write(*args, **kwargs):
+        raise OSError("磁盘写入失败")
+
+    monkeypatch.setattr(radar.pd.DataFrame, "to_csv", fail_write)
+    with pytest.raises(OSError, match="磁盘写入失败"):
+        radar.export_candidate_pool(scan, show_details=False)

@@ -1180,3 +1180,25 @@ def test_ratio_source_is_accepted_without_mixing(monkeypatch, tmp_path):
     )
     assert result.scanned_count == 1
     assert result.data_sources == ("ts_stock_ratio_v1",)
+
+
+def test_empty_candidate_export_is_unchanged_in_summary_mode(
+    monkeypatch, tmp_path, capsys
+):
+    path = Path(__file__).parents[2] / "src/pattern_detection/9-形态选股雷达.py"
+    spec = importlib.util.spec_from_file_location("c03_empty_export", path)
+    radar = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, radar)
+    spec.loader.exec_module(radar)
+    monkeypatch.chdir(tmp_path)
+    empty = {
+        "scan_date": "2026-12-07",
+        "names": {},
+        "asset_types": {},
+        "combined": [],
+        "divergence": [],
+        "patterns": [],
+    }
+    assert radar.export_candidate_pool(empty, show_details=False) is None
+    assert "过滤后无候选标的" in capsys.readouterr().out
+    assert not list((tmp_path / "outputs").glob("*.csv"))

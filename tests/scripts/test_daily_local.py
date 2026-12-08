@@ -645,7 +645,8 @@ def test_pattern_failure_is_reported_and_stops(monkeypatch):
     monkeypatch.setattr(m, "check_market", lambda target: None)
     fake = SimpleNamespace(
         PatternRadarRequest=lambda **kw: kw,
-        scan_pattern_radar=lambda req: SimpleNamespace(
+        _new_pattern_radar_progress=lambda stream: None,
+        scan_pattern_radar=lambda req, **kwargs: SimpleNamespace(
             status="failed",
             scanned_count=0,
             skipped_count=0,
@@ -658,3 +659,288 @@ def test_pattern_failure_is_reported_and_stops(monkeypatch):
     monkeypatch.setattr(m, "scanner", lambda *args: fake)
     with pytest.raises(RuntimeError, match="形态雷达失败"):
         m.run_step("pattern", date(2026, 12, 4))
+
+
+def test_pattern_progress_closed_and_summary_mode(monkeypatch):
+    from datetime import date
+    from types import SimpleNamespace
+    from data_ingestion import db_config
+
+    m = _module()
+    monkeypatch.setattr(
+        db_config, "_connection_options", lambda: {"database": "ai_quant_sys_tushare"}
+    )
+    monkeypatch.setattr(m, "check_market", lambda target: None)
+    events = []
+    observer = SimpleNamespace(
+        finish=lambda: events.append("finish"), close=lambda: events.append("close")
+    )
+
+    def scan(req, *, progress, show_details):
+        assert progress is observer and show_details is False
+        return SimpleNamespace(
+            status="partial",
+            scanned_count=1,
+            skipped_count=0,
+            failed_count=0,
+            stock_csv="a",
+            etf_csv=None,
+        )
+
+    fake = SimpleNamespace(
+        PatternRadarRequest=lambda **kw: kw,
+        _new_pattern_radar_progress=lambda stream: observer,
+        scan_pattern_radar=scan,
+        _write_pattern_radar_report=lambda result: "report",
+    )
+    monkeypatch.setattr(m, "scanner", lambda *args: fake)
+    m.run_step("pattern", date(2026, 12, 7))
+    assert events == ["finish", "close"]
+
+
+def test_industry_progress_counts_original_batches_without_log_flood(capsys):
+    from datetime import date
+    from types import SimpleNamespace
+    import io
+
+    m = _module()
+    stream = io.StringIO()
+    batches = [
+        {
+            "start": date(2026, 12, 7),
+            "end": date(2026, 12, 7),
+            "codes": (f"{i:06d}.SI",),
+        }
+        for i in range(31)
+    ]
+    progress = m._IndustryProgress(31, stream=stream, clock=lambda: 0)
+    missing = m.execute_industry_batches(
+        {"batches": batches},
+        lambda b: SimpleNamespace(
+            coverage_status="complete" if b in batches[-2:] else "partial",
+            bars=[SimpleNamespace(sector_code=b["codes"][0])],
+        ),
+        progress=progress,
+    )
+    progress.finish()
+    assert missing == []
+    out = stream.getvalue()
+    assert (
+        "completed=31 total=31" in out and "partial=29" in out and "complete=2" in out
+    )
+    assert len(out.splitlines()) <= 5 and "\r" not in out
+    assert "行业日线:" not in capsys.readouterr().out
+
+
+def test_market_coverage_display_dedup_keeps_all_checks(monkeypatch, capsys):
+    from data_ingestion import db_config, market_universe
+    from datetime import date
+
+    m = _module()
+    assets = {
+        "000001.SZ": {"asset_type": "a_share"},
+        "510300.SH": {"asset_type": "exchange_etf"},
+    }
+    monkeypatch.setattr(
+        market_universe,
+        "_read_universe_snapshot",
+        lambda target: {"securities": assets},
+    )
+    calls = []
+
+    def query(sql, params):
+        calls.append(sql)
+        return [{"stock_code": c} for c in assets]
+
+    monkeypatch.setattr(db_config, "execute_query", query)
+    m.check_market(date(2026, 12, 7))
+    m.check_market(date(2026, 12, 7))
+    assert len(calls) == 6
+    assert capsys.readouterr().out.count("目标日三轨覆盖:") == 1
+
+
+def test_industry_progress_retry_counts_one_batch_and_reports_missing():
+    from datetime import date
+    from types import SimpleNamespace
+    import io
+
+    m = _module()
+    day = date(2026, 12, 7)
+    batch = {"start": day, "end": day, "codes": ("801001.SI", "801002.SI")}
+    calls = []
+
+    def run(item):
+        calls.append(item["codes"])
+        if len(item["codes"]) == 2 or item["codes"] == ("801002.SI",):
+            raise ValueError("source_empty")
+        return SimpleNamespace(
+            coverage_status="complete", bars=[SimpleNamespace(sector_code="801001.SI")]
+        )
+
+    stream = io.StringIO()
+    p = m._IndustryProgress(1, stream=stream, clock=lambda: 0)
+    missing = m.execute_industry_batches({"batches": [batch]}, run, progress=p)
+    p.finish()
+    assert calls == [("801001.SI", "801002.SI"), ("801001.SI",), ("801002.SI",)]
+    assert missing[0]["code"] == "801002.SI"
+    assert "completed=1 total=1 complete=0 partial=1" in stream.getvalue()
+
+
+def test_pattern_observer_closed_on_interrupt(monkeypatch):
+    from datetime import date
+    from types import SimpleNamespace
+    from data_ingestion import db_config
+    import pytest
+
+    m = _module()
+    monkeypatch.setattr(
+        db_config, "_connection_options", lambda: {"database": "ai_quant_sys_tushare"}
+    )
+    monkeypatch.setattr(m, "check_market", lambda target: None)
+    events = []
+    observer = SimpleNamespace(
+        finish=lambda: events.append("finish"), close=lambda: events.append("close")
+    )
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt()
+
+    fake = SimpleNamespace(
+        PatternRadarRequest=lambda **kw: kw,
+        _new_pattern_radar_progress=lambda stream: observer,
+        scan_pattern_radar=interrupted,
+    )
+    monkeypatch.setattr(m, "scanner", lambda *args: fake)
+    with pytest.raises(KeyboardInterrupt):
+        m.run_step("pattern", date(2026, 12, 7))
+    assert events == ["close"]
+
+
+def test_industry_progress_close_on_exception(monkeypatch):
+    import io
+    import pytest
+
+    m = _module()
+    stream = io.StringIO()
+    p = m._IndustryProgress(1, stream=stream, clock=lambda: 0)
+    with pytest.raises(RuntimeError):
+        try:
+            m.execute_industry_batches(
+                {"batches": [{"codes": ("A",)}]},
+                lambda batch: (_ for _ in ()).throw(RuntimeError("failed")),
+                progress=p,
+            )
+        finally:
+            p.close()
+    assert (
+        "completed=0 total=1" in stream.getvalue()
+        and "phase=interrupted" in stream.getvalue()
+    )
+
+
+def test_industry_progress_tty_close():
+    import io
+
+    m = _module()
+
+    class Tty(io.StringIO):
+        def isatty(self):
+            return True
+
+    stream = Tty()
+    p = m._IndustryProgress(2, stream=stream)
+    p.advance(False)
+    p.advance(True)
+    p.finish()
+    p.close()
+    assert p.completed == 2 and p.complete_count == 1 and p.partial == 1
+    assert "2/2" in stream.getvalue()
+
+
+def test_changed_or_failed_market_coverage_is_never_hidden(monkeypatch, capsys):
+    from datetime import date
+    from data_ingestion import db_config, market_universe
+    import pytest
+
+    m = _module()
+    assets = {
+        "000001.SZ": {"asset_type": "a_share"},
+        "510300.SH": {"asset_type": "exchange_etf"},
+    }
+    monkeypatch.setattr(
+        market_universe,
+        "_read_universe_snapshot",
+        lambda target: {"securities": assets},
+    )
+    full = [{"stock_code": c} for c in assets]
+    results = [full] * 3 + [full, full, [{"stock_code": "000001.SZ"}]]
+    monkeypatch.setattr(db_config, "execute_query", lambda *args: results.pop(0))
+    m.check_market(date(2026, 12, 7))
+    with pytest.raises(RuntimeError):
+        m.check_market(date(2026, 12, 7))
+    assert capsys.readouterr().out.count("目标日三轨覆盖:") == 2
+
+
+def test_short_level_two_failure_shows_first_commit(monkeypatch, capsys):
+    from datetime import date
+    from types import SimpleNamespace
+    from data_ingestion import db_config
+    from morning_conference.sector_rotation2 import short_term_rotation
+    import pytest
+
+    m = _module()
+    monkeypatch.setattr(
+        db_config, "_connection_options", lambda: {"database": "ai_quant_sys_tushare"}
+    )
+    monkeypatch.setattr(m, "check_market", lambda target: None)
+
+    def run(command, *, persist):
+        if command.sector_level == 2:
+            raise RuntimeError("level2 failed")
+        return SimpleNamespace(
+            availability="partial",
+            eligible_sector_count=1,
+            skipped_sector_count=0,
+            total_sector_count=1,
+            coverage_notes=(),
+            run_id="run-1",
+        )
+
+    monkeypatch.setattr(short_term_rotation, "run_short_term_rotation", run)
+    with pytest.raises(RuntimeError, match="level2 failed"):
+        m.run_step("short", date(2026, 12, 7))
+    out = capsys.readouterr().out
+    assert "1 级已写入" in out and "run-1" in out and "开始 2 级" in out
+
+
+def test_inventory_preview_prefix_and_full_json_unchanged(monkeypatch, capsys):
+    import json
+
+    m = _module()
+    plan = {
+        "batches": [{"codes": ["801001.SI", "801002.SI"]}],
+        "isolated": ["801078.SI"],
+    }
+    monkeypatch.setattr(m, "inventory_preview", lambda target: plan)
+    assert m.main(["--date", "2026-12-07", "--inventory-preview"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    encoded = next(
+        line.removeprefix("只读库存预演: ")
+        for line in lines
+        if line.startswith("只读库存预演: ")
+    )
+    assert json.loads(encoded) == plan
+
+
+def test_industry_progress_time_trigger_and_no_carriage_return():
+    import io
+
+    m = _module()
+    now = [0]
+    output = io.StringIO()
+    progress = m._IndustryProgress(2, stream=output, clock=lambda: now[0])
+    now[0] = 61
+    progress.advance(False)
+    progress.finish()
+    assert "phase=running" in output.getvalue()
+    assert "\r" not in output.getvalue() and "\x1b" not in output.getvalue()
