@@ -553,7 +553,7 @@ def _is_stock(code):
     return True
 
 
-def export_candidate_pool(scan_result):
+def export_candidate_pool(scan_result, *, show_details=True):
     """
     将扫描结果导出为次日候选池CSV
 
@@ -693,6 +693,8 @@ def export_candidate_pool(scan_result):
             if sub.empty:
                 continue
             print(f"  [{level}] {len(sub)} 只:")
+            if not show_details:
+                continue
             for _, row in sub.iterrows():
                 tag = f"  {row['K线形态']}" if row["K线形态"] else ""
                 print(
@@ -845,6 +847,7 @@ def scan_pattern_radar(
     request: PatternRadarRequest,
     *,
     progress: PatternRadarProgressObserver | None = None,
+    show_details: bool = True,
 ) -> PatternRadarResult:
     """Scan a bounded local universe; no remote market-data requests are made."""
     if request.lookback <= RECENT_WINDOW:
@@ -1120,7 +1123,7 @@ def scan_pattern_radar(
                 progress.complete_security(code, "scanned", None)
     stock_csv = etf_csv = None
     try:
-        exported = export_candidate_pool(found)
+        exported = export_candidate_pool(found, show_details=show_details)
         if exported is not None:
             if (exported["类型"] == "个股").any():
                 stock_csv = Path("outputs") / f"候选池_股票_{target}.csv"

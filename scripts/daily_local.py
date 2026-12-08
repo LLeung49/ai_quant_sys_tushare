@@ -25,6 +25,7 @@ STEPS = (
 
 
 KNOWN_ISOLATED = {"801890.SI", "801078.SI"}
+_last_coverage = None
 
 
 def plan_industry_windows(target, catalog, latest):
@@ -143,11 +144,68 @@ def inventory_preview(target):
         conn.close()
 
 
-def execute_industry_batches(plan, run_batch):
+class _IndustryProgress:
+    def __init__(self, total, *, stream, clock=time.monotonic):
+        self.total, self.stream, self.clock = total, stream, clock
+        self.completed = self.complete_count = self.partial = 0
+        self.closed = False
+        self.last = clock()
+        self.bar = None
+        if stream.isatty():
+            from tqdm import tqdm
+
+            self.bar = tqdm(total=total, desc="行业日线", unit="批", file=stream)
+        else:
+            self._emit("started")
+
+    def _emit(self, phase):
+        print(
+            f"industry_progress completed={self.completed} total={self.total} complete={self.complete_count} partial={self.partial} phase={phase}",
+            file=self.stream,
+            flush=True,
+        )
+        self.last = self.clock()
+
+    def advance(self, partial):
+        self.completed += 1
+        self.partial += bool(partial)
+        self.complete_count += not partial
+        if self.bar is not None:
+            self.bar.update(1)
+            self.bar.set_postfix(
+                complete=self.complete_count, partial=self.partial, refresh=False
+            )
+        elif self.completed % 10 == 0 or self.clock() - self.last >= 60:
+            self._emit("running")
+
+    def finish(self):
+        if self.closed:
+            return
+        if self.bar is not None:
+            self.bar.close()
+            self.bar = None
+        else:
+            self._emit("finished")
+        self.closed = True
+
+    def close(self):
+        if self.closed:
+            return
+        if self.bar is not None:
+            self.bar.close()
+            self.bar = None
+        else:
+            self._emit("interrupted")
+        self.closed = True
+
+
+def execute_industry_batches(plan, run_batch, *, progress=None):
     missing = []
+    current_partial = False
 
     def collect(batch, result):
-        print("行业日线:", batch, result.coverage_status, flush=True)
+        nonlocal current_partial
+        current_partial |= result.coverage_status != "complete"
         if result.coverage_status == "failed":
             raise RuntimeError("行业日线计算失败，停止后续步骤")
         returned = {bar.sector_code for bar in result.bars}
@@ -163,6 +221,7 @@ def execute_industry_batches(plan, run_batch):
         ]
 
     for batch in plan["batches"]:
+        current_partial = False
         try:
             result = run_batch(batch)
         except ValueError as exc:
@@ -195,8 +254,13 @@ def execute_industry_batches(plan, run_batch):
             if not succeeded:
                 raise ValueError("source_empty") from exc
             missing.extend(individual_missing)
+            current_partial |= bool(individual_missing)
         else:
-            missing.extend(collect(batch, result))
+            local_missing = collect(batch, result)
+            missing.extend(local_missing)
+            current_partial |= bool(local_missing)
+        if progress is not None:
+            progress.advance(current_partial)
     return missing
 
 
@@ -223,6 +287,7 @@ def coverage(assets, tracks):
 
 
 def check_market(target):
+    global _last_coverage
     from data_ingestion.db_config import execute_query
     from data_ingestion.market_universe import _read_universe_snapshot
 
@@ -238,7 +303,10 @@ def check_market(target):
         )
         tracks.append({row["stock_code"] for row in rows})
     result = coverage(assets, tracks)
-    print("目标日三轨覆盖:", result["groups"], flush=True)
+    current = (target, result["groups"])
+    if current != _last_coverage or not result["ready"]:
+        print("目标日三轨覆盖:", result["groups"], flush=True)
+    _last_coverage = current
     if not result["ready"]:
         raise RuntimeError("目标日行情不足或三轨不一致，请查看日更报告")
 
@@ -285,7 +353,18 @@ def run_step(step, target):
     check_market(target)
     if step == "pattern":
         mod = scanner("9-形态选股雷达.py", "daily_pattern_radar")
-        result = mod.scan_pattern_radar(mod.PatternRadarRequest(target_date=target))
+        progress = mod._new_pattern_radar_progress(sys.stderr)
+        try:
+            result = mod.scan_pattern_radar(
+                mod.PatternRadarRequest(target_date=target),
+                progress=progress,
+                show_details=False,
+            )
+            if progress is not None:
+                progress.finish()
+        finally:
+            if progress is not None:
+                progress.close()
         report = mod._write_pattern_radar_report(result)
         print(
             "形态雷达:",
@@ -360,18 +439,53 @@ def run_step(step, target):
         )
 
         plan = inventory_preview(target)
+        windows = sorted(
+            {(str(batch["start"]), str(batch["end"])) for batch in plan["batches"]}
+        )
         print(
-            "行业计划:", json.dumps(plan, ensure_ascii=False, default=str), flush=True
+            "行业计划: 批次",
+            len(plan["batches"]),
+            "窗口",
+            windows,
+            "隔离",
+            plan["isolated"],
+            "更早缺口",
+            plan["older_gaps"],
+            "历史起点未知",
+            plan["unknown_history"],
+            flush=True,
         )
         if not plan["catalog_count"] or not plan["member_observation"]["member_rows"]:
             raise RuntimeError("缺少已发布行业或成员证据")
-        missing = execute_industry_batches(
-            plan,
-            lambda batch: prepare_sector_market_data(
-                SectorMarketCommand(
-                    batch["start"], batch["end"], batch["codes"], "tushare"
-                )
-            ),
+        progress = _IndustryProgress(len(plan["batches"]), stream=sys.stderr)
+        try:
+            missing = execute_industry_batches(
+                plan,
+                lambda batch: prepare_sector_market_data(
+                    SectorMarketCommand(
+                        batch["start"], batch["end"], batch["codes"], "tushare"
+                    )
+                ),
+                progress=progress,
+            )
+            progress.finish()
+        except BaseException:
+            print(
+                f"行业日线中断：已处理 {progress.completed}/{progress.total} 批；当前批次可能已有部分提交，请核对后继续。",
+                file=sys.stderr,
+                flush=True,
+            )
+            raise
+        finally:
+            progress.close()
+        print(
+            "行业批次: 已处理",
+            progress.completed,
+            "complete",
+            progress.complete_count,
+            "partial",
+            progress.partial,
+            flush=True,
         )
         if plan["isolated"] or plan["older_gaps"] or plan["unknown_history"] or missing:
             print(
@@ -413,6 +527,7 @@ def run_step(step, target):
         )
 
         for level in (1, 2):
+            print(f"短期轮动: 开始 {level} 级", flush=True)
             result = run_short_term_rotation(
                 ShortTermRotationCommand(target, level, "tushare"), persist=True
             )
@@ -437,9 +552,12 @@ def run_step(step, target):
             )
             if result.availability == "not_available" or not result.run_id:
                 raise RuntimeError("短期轮动数据不足或快照未写入")
+            print(f"短期轮动: {level} 级已写入，运行 {result.run_id}", flush=True)
 
 
 def main(argv=None):
+    global _last_coverage
+    _last_coverage = None
     parser = argparse.ArgumentParser(description="本机手动执行 C02–C08；默认仅展示计划")
     parser.add_argument(
         "--date", required=True, help="已收盘且数据已发布的交易日，YYYY-MM-DD"
