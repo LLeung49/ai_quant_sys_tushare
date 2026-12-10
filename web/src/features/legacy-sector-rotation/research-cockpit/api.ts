@@ -24,15 +24,21 @@ export type ResearchSection = { availability:Availability; rows:ResearchRow[]; q
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 export async function fetchResearchSection(type:SectionType, selection:Selection, signal?:AbortSignal):Promise<ResearchSection> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(selection.asOfDate) || ![1,2].includes(selection.level)) throw new Error("日期或层级无效");
-  const names={sector:"opportunities",etf:"etf-candidates",stock:"stock-candidates"};
+  const names={sector:"opportunities",etf:"etf-references",stock:"stock-candidates"};
   const params=new URLSearchParams({as_of_date:selection.asOfDate,level:String(selection.level),source_stage:"tushare"});
-  if (selection.sectorName?.trim()) params.set("sector_name",selection.sectorName.trim());
+  if (type!=="etf" && selection.sectorName?.trim()) params.set("sector_name",selection.sectorName.trim());
   const result=await fetch(`${apiBaseUrl}/api/v1/sector-rotation/research/${names[type]}?${params}`,{signal});
-  if (!result.ok) throw new Error("研究数据读取失败");
-  const data=response.parse(await result.json());
+  if (!result.ok) throw new Error(`接口返回 HTTP ${result.status}；请检查本机服务是否已更新并重启`);
+  const raw=await result.json();
+  if(type==="etf") {
+    const data=z.object({availability,references:z.array(z.record(z.string(),z.unknown())),quality_reasons:z.array(z.string()).optional()}).parse(raw);
+    const rows=data.references.map(r=>({...r,sector_name:typeof r.sector_name==="string"?r.sector_name:String(r.source_sector_label??"未归类"),availability:"partial" as const,etf_code:typeof r.etf_code==="string"?r.etf_code:undefined,etf_name:typeof r.etf_name==="string"?r.etf_name:undefined}));
+    return {availability:data.availability,rows,qualityReasons:data.quality_reasons??[],sectors:[],mediumRunId:null,shortRunId:null};
+  }
+  const data=response.parse(raw);
   const rows=type==="sector"?data.opportunities:data.candidates;
   if (!rows) throw new Error("研究数据格式不完整");
-  if (rows.some(r=>type==="etf"?!r.etf_code:type==="stock"?!r.stock_code:false)) throw new Error("研究标的代码缺失");
+  if (rows.some(r=>type==="stock"?!r.stock_code:false)) throw new Error("研究标的代码缺失");
   return {availability:data.availability,rows,qualityReasons:data.quality_reasons??[],sectors:data.sectors??[],mediumRunId:data.medium_run_id??null,shortRunId:data.short_run_id??null};
 }
 export function sectionMessage(state:Availability,count:number):string {

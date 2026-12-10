@@ -221,3 +221,5 @@ C13 趋势个股只读接口：`GET /api/v1/sector-rotation/research/stock-candi
 ## C12-M01 ETF 行业统计映射
 
 运行 `.venv/bin/python scripts/build_sector_etf_map.py --date YYYY-MM-DD` 可只读预演；正式库建表或追加 `--execute --plan-digest <预演摘要>` 写入前须核对日期与范围并取得明确授权。输出的 `source_provider` 与 `price_source` 标识本地组合数据集，报告分别列出 ETF 和行业物理来源及复权锚点；不接入每日入口或自动定时。按行业独立事务提交，运行失败时应先核对实际已提交范围。2026-12-04 二级映射与接口回读见 `docs/reports/C12-M01-sector-etf-map-acceptance.md`。
+
+研究驾驶舱 C14-M01：ETF 参考资料使用本地维护清单，单一行业且身份无冲突的条目标为待核验；冲突及未归类资料单独列出。基金身份与行业关联需分别核验，资料不是历史冻结映射。当前验收范围与限制见 [C14-M01 记录](docs/reports/C14-M01-research-cockpit-redesign-acceptance.md)。

@@ -95,7 +95,7 @@ export function buildKlineStyles(mode: SectorKlineChartMode): NonNullable<Option
  * 输出：MA 指标覆盖对象，固定 5/10/20/60 周期的标题和颜色。
  * 异常：无；由 KLineChart 在覆盖不存在的内置指标时返回 false。
  */
-function buildMaOverride(): IndicatorCreate {
+export function buildMaOverride(): IndicatorCreate {
   const colors = [KLINE_COLORS.ma5, KLINE_COLORS.ma10, KLINE_COLORS.ma20, KLINE_COLORS.ma60];
   const titles = ["MA5: ", "MA10: ", "MA20 / BOLL MID: ", "MA60: "];
   return {

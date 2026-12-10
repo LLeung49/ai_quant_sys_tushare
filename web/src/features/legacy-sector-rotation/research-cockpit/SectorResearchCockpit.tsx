@@ -1,37 +1,49 @@
-import { useState } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { fetchSnapshot } from "../../sector-rotation/api";
-import { MarketDrawer } from "../../sector-rotation/MarketDrawer";
-import { fetchResearchSection, marketSelection, researchQueryKey, sectionMessage, type SectionType } from "./api";
-import { ResearchStatusBadge } from "./ResearchStatusBadge";
+import {useEffect,useState} from 'react';
+import {useQueries,useQuery} from '@tanstack/react-query';
+import {fetchSnapshot,fetchAvailableDates} from '../../sector-rotation/api';
+import {MarketDrawer} from '../../sector-rotation/MarketDrawer';
+import {SectorDetailDrawer,type DetailSector} from '../detail/SectorDetailDrawer';
+import {fetchResearchSection,marketSelection,researchQueryKey,type ResearchRow} from './api';
+import {sectorStatus,qualityLabel,playbookLabel,focusOpportunities,describeStockEvidence,stockStatusLabel} from './presentation';
 
-const definitions: {type:SectionType;label:string}[]=[{type:"sector",label:"板块机会"},{type:"etf",label:"ETF 候选"},{type:"stock",label:"趋势个股"}];
-type MarketSelection={entity:"sector"|"stock"|"etf";code:string};
-export function SectorResearchCockpit({ asOfDate, level = 2, sectorName }: { asOfDate: string; level?: number; sectorName?: string }) {
-  const [market,setMarket]=useState<MarketSelection|null>(null);
-  const selection={asOfDate,level,sectorName};
-  const queries=useQueries({queries:definitions.map(({type})=>({queryKey:researchQueryKey(type,selection),queryFn:({signal}:{signal:AbortSignal})=>fetchResearchSection(type,selection,signal),enabled:!!asOfDate}))});
-  const snapshot=useQuery({queryKey:["research-sector-codes",asOfDate,level,"tushare"],queryFn:({signal})=>fetchSnapshot(asOfDate,level,"v1","tushare",signal),enabled:!!asOfDate});
-  const snapshotRows:Array<{sector_name?:string;sector_code?:string|null}>=Array.isArray(snapshot.data?.sectors)?snapshot.data.sectors:[];
-  return <section className="research-cockpit-panel"><header><div><p className="eyebrow">RESEARCH · READ ONLY</p><h2>{sectorName??"研究候选"}</h2></div><ResearchStatusBadge /></header>
-    <p>所选日期按当前本地数据即时计算，并非历史冻结记录或严格 PIT。</p>
-    <div className="research-summary-grid" aria-label="研究机会摘要">{definitions.map(({label},i)=>{const q=queries[i];return <div className="research-summary-item" key={label}><span>{label}</span><strong>{q.isLoading?"加载中":q.isError?"读取失败":q.data?.availability==="available"?q.data.rows.length:q.data?.availability==="partial"?`${q.data.rows.length}（部分）`:"不可用"}</strong></div>})}<div className="research-summary-item"><span>修复个股</span><strong>不可用</strong></div></div>
-    <div className="research-candidate-sections">{definitions.map(({type,label},index)=>{
-      const q=queries[index]; const data=q.data;
-      return <section key={type} className="research-section"><h3>{label}</h3>
-        {!asOfDate?<p>请选择可用日期</p>:q.isLoading?<p>加载中…</p>:q.isError?<p role="alert">数据读取失败</p>:data?<>
-          <ResearchStatusBadge status={data.availability}/>
-          {data.qualityReasons.map((reason,i)=><p key={i}>质量：{reason}</p>)}
-          {data.sectors.filter(s=>s.quality_reasons?.length).map((s,i)=><p key={i}>{s.sector_name}：{s.quality_reasons!.join("、")}</p>)}
-          <small>中期运行：{data.mediumRunId??"未知"} · 短期运行：{data.shortRunId??"未知"}</small>
-          {sectionMessage(data.availability,data.rows.length)&&<p>{sectionMessage(data.availability,data.rows.length)}</p>}
-          <div className="research-candidate-list">{data.rows.map((r,i)=>{
-            const selected=marketSelection(type,r,snapshotRows); const code=selected?.code;
-            const name=type==="sector"?r.sector_name:type==="etf"?(r.etf_name||r.etf_code):(r.stock_name||r.stock_code);
-            return <article className="research-candidate-row" key={`${type}:${r.sector_name}:${code??""}:${i}`}><div className="research-security"><strong>{name}</strong><small>{type!=="sector"?code:r.sector_name}</small><span>{r.candidate_status??"状态不可用"}</span>{type==="sector"&&typeof r.feature_json?.playbook==="string"&&<small>策略：{r.feature_json.playbook}</small>}</div><div className="research-candidate-meta"><ResearchStatusBadge status={r.availability}/><span>{r.candidate_score==null?"未评分":`score ${r.candidate_score.toFixed(3)}`}</span>{r.rank_in_sector!=null&&<span>行业排名 {r.rank_in_sector}</span>}{type==="etf"&&typeof r.feature_json?.mapping_note==="string"&&<small>{r.feature_json.mapping_note}</small>}{r.quality_reasons?.map((x,j)=><small key={j}>{x}</small>)}{r.reasons_json?.map((x,j)=><small key={`r${j}`}>{String(x)}</small>)}{r.risk_flags_json?.map((x,j)=><small key={`f${j}`}>{String(x)}</small>)}<button disabled={!code} title={!code?"缺少可唯一确认的行情代码":undefined} onClick={()=>selected&&setMarket(selected)}>查看行情</button>{!code&&<small>行情代码不可用</small>}</div></article>;
-          })}</div></>:null}
-      </section>;
-    })}</div>
-    {market&&<MarketDrawer key={`${market.entity}:${market.code}:${asOfDate}:${level}`} date={asOfDate} level={level} source="tushare" initialCode={market.code} initialEntity={market.entity} onClose={()=>setMarket(null)}/>}
-  </section>;
+type MarketSelection={entity:'sector'|'stock'|'etf';code:string;name?:string};
+type Props={asOfDate:string;level?:number;sectorName?:string;onSelectionChange?:(name:string)=>void};
+const evidenceLabel=(value:string)=>{const translated=qualityLabel(value);return translated==='其他数据限制'?`原始依据：${value}`:translated};
+const riskClass=(status?:string|null)=>['risk_watch','risk_reduce','avoid','trend_conflict','cooling_watch'].includes(status??'')?' is-risk':'';
+export function SectorResearchCockpit({asOfDate,level=2,sectorName,onSelectionChange}:Props){
+ const [selected,setSelected]=useState(sectorName??'');const [focus,setFocus]=useState(true);const [search,setSearch]=useState('');
+ const [tab,setTab]=useState<'stock'|'etf'>('stock');const [page,setPage]=useState(0);const [referenceFilter,setReferenceFilter]=useState('');const [market,setMarket]=useState<MarketSelection|null>(null);
+ const selection={asOfDate,level,sectorName};
+ const queries=useQueries({queries:(['sector','stock','etf'] as const).map(type=>{const request=type==='stock'?{...selection,sectorName:selected||sectorName}:selection;return {queryKey:researchQueryKey(type,request),queryFn:({signal}:{signal:AbortSignal})=>fetchResearchSection(type,request,signal),enabled:!!asOfDate&&(type!=='stock'||!!request.sectorName)};})});
+ const dates=useQuery({queryKey:['research-dates',level,'tushare'],queryFn:()=>fetchAvailableDates(level,'v1','tushare'),enabled:!!asOfDate});
+ const snapshot=useQuery({queryKey:['research-sector-codes',asOfDate,level,'tushare'],queryFn:({signal})=>fetchSnapshot(asOfDate,level,'v1','tushare',signal),enabled:!!asOfDate});
+ const snapshotRows:Array<DetailSector & {sector_code?:string|null}>=Array.isArray(snapshot.data?.sectors)?snapshot.data.sectors:[];
+ const opportunities=[...(queries[0].data?.rows??[])].sort((a,b)=>(b.candidate_score??-Infinity)-(a.candidate_score??-Infinity)||a.sector_name.localeCompare(b.sector_name));
+ const focused=focusOpportunities(opportunities);const queue=(focus?focused:opportunities).filter(r=>r.sector_name.includes(search));
+ useEffect(()=>{setPage(0)},[asOfDate,level,selected]);
+ useEffect(()=>{onSelectionChange?.(selected)},[selected,onSelectionChange]);
+ useEffect(()=>{if(sectorName){setSelected(sectorName);return}const visible=focus?focused:opportunities;if(queries[0].data&&!visible.some(r=>r.sector_name===selected))setSelected(visible[0]?.sector_name??'')},[asOfDate,level,sectorName,focus,queries[0].data]);
+ const current=opportunities.find(r=>r.sector_name===selected);
+ const matchedSector=snapshotRows.filter(r=>r.sector_name===selected);const sectorDetail=matchedSector.length===1?matchedSector[0]:undefined;
+ const stocks=(queries[1].data?.rows??[]).filter(r=>r.sector_name===selected);const active=stocks.filter(r=>r.candidate_score!=null);const blocked=stocks.filter(r=>r.candidate_score==null);
+ const etfs=queries[2].data?.rows??[];const normal=etfs.filter(r=>r.isolated!==true&&r.sector_name===selected);const isolated=etfs.filter(r=>r.isolated===true);
+ const choose=(type:'sector'|'stock'|'etf',r:ResearchRow)=>{const m=marketSelection(type,r,snapshotRows);if(m)setMarket({...m,name:type==='sector'?r.sector_name:type==='stock'?r.stock_name??undefined:r.etf_name??undefined})};
+ const detail=<div className="research-detail">
+  <header className="research-detail-header"><div><small>SELECTED SECTOR</small><h2>{selected||'请选择行业'}</h2>{current&&<div className="research-detail-summary"><span className={`research-state${riskClass(current.candidate_status)}`}>{sectorStatus(current.candidate_status)}</span><span>{playbookLabel(current.feature_json?.playbook)}</span></div>}</div>{!sectorName&&<button className="research-btn" disabled={!current||!sectorDetail||!marketSelection('sector',current,snapshotRows)} onClick={()=>current&&choose('sector',current)}>行业 K 线</button>}</header>
+  {current&&<div className="research-evidence"><span>核心依据</span>{(current.reasons_json?.length?current.reasons_json:['暂无明确依据']).map((r,i)=><span key={i} className="research-evidence-chip">{evidenceLabel(String(r))}</span>)}<details><summary>原始证据</summary><pre>{JSON.stringify({状态:current.candidate_status,中期综合分:current.candidate_score,中期运行:queries[0].data?.mediumRunId,短期运行:queries[0].data?.shortRunId,整体质量:queries[0].data?.qualityReasons,特征:current.feature_json,原因:current.reasons_json,风险:current.risk_flags_json,质量:current.quality_reasons},null,2)}</pre></details></div>}
+  <div role="tablist" aria-label="行业标的" className="research-tabs"><button role="tab" aria-selected={tab==='stock'} onClick={()=>setTab('stock')}>趋势个股 <span>{queries[1].data?stocks.length:'—'}</span></button><button role="tab" aria-selected={tab==='etf'} onClick={()=>setTab('etf')}>ETF 参考 <span>{queries[2].data?normal.length:'—'}</span></button></div>
+  {tab==='stock'?<section className="research-tab-content"><div className="research-section-heading"><div><h3>趋势个股</h3><p>行业内排序 · 数据质量与风险可展开查看</p></div><small>共 {active.length} 个可评分</small></div>
+   {queries[1].isLoading&&<p>正在读取趋势个股…</p>}{queries[1].isError&&<p role="alert">趋势个股读取失败</p>}{queries[1].data?.availability==='not_available'&&<p>趋势个股数据不可用</p>}{queries[1].data&&queries[1].data.availability!=='not_available'&&!stocks.length&&<p>当前行业无可展示候选</p>}
+   <div className="research-list">{active.slice(page*20,page*20+20).map((r,i)=><article className="research-asset-row" key={`${r.stock_code}:${i}`}><span className="research-rank" aria-label={`行业内排名 ${r.rank_in_sector??"未知"}`}>{r.rank_in_sector??'—'}</span><div className="research-asset-name"><strong>{r.stock_name||r.stock_code}</strong><small>{r.stock_code}</small></div><span className={`research-state${riskClass(stockStatusLabel(r.candidate_status,r.feature_json)==='风险观察'?'risk_watch':undefined)}`}>{stockStatusLabel(r.candidate_status,r.feature_json)}</span><span className="research-score">{r.candidate_score?.toFixed(3)??'—'}</span><button className="research-btn" disabled={!r.stock_code} onClick={()=>choose('stock',r)}>K 线</button><details><summary>证据</summary><ul>{describeStockEvidence({...r.feature_json,candidate_score:r.candidate_score}).map(item=><li key={item}>{item}</li>)}</ul><details><summary>原始数据</summary><pre>{JSON.stringify({特征:r.feature_json,原因:r.reasons_json,风险:r.risk_flags_json,质量:r.quality_reasons},null,2)}</pre></details></details></article>)}</div>
+   {active.length>0&&<div className="research-pagination"><button className="research-btn" disabled={page===0} onClick={()=>setPage(page-1)}>上一页</button><span>{page+1} / {Math.max(1,Math.ceil(active.length/20))}</span><button className="research-btn" disabled={(page+1)*20>=active.length} onClick={()=>setPage(page+1)}>下一页</button></div>}
+   {blocked.length>0&&<details className="research-disclosure"><summary>受限标的 {blocked.length}</summary>{blocked.map((r,i)=><p key={i}>{r.stock_name||r.stock_code} · {(r.quality_reasons??[]).map(qualityLabel).join('、')||'证据不足'}</p>)}</details>}
+  </section>:<section className="research-tab-content"><div className="research-section-heading"><div><h3>ETF 参考</h3><p>本地维护资料，行业关联待核验</p></div><small>本行业 {normal.length} 条</small></div>
+   {queries[2].isLoading&&<p>正在读取 ETF 资料…</p>}{queries[2].isError&&<p role="alert">ETF 资料读取失败：{queries[2].error instanceof Error?queries[2].error.message:"请检查本机 API 服务"}</p>}{queries[2].data?.availability==='not_available'?<p>ETF 资料不可用</p>:queries[2].data&&!normal.length?<p>本地资料未收录此行业</p>:null}
+   <div className="research-list">{normal.map((r,i)=><article className="research-asset-row research-etf-row" key={`${r.etf_code}:${i}`}><div className="research-asset-name"><strong>{r.etf_name||r.etf_code}</strong><small>{r.etf_code}</small></div><span className="research-state">{r.verification_status==='verified'?'已核验':'待核验'}</span><button className="research-btn" disabled={!r.etf_code} onClick={()=>choose('etf',r)}>K 线</button><details><summary>资料</summary><p>{String(r.relationship_note??'关联依据未提供')}</p><p>{String(r.source_etf_text??'')}</p><p>来源 Sheet1 第 {String(r.source_row??'未知')} 行 · 核验日期 {String(r.verified_at??'未核验')}</p></details></article>)}</div>
+   <details className="research-disclosure"><summary>冲突 / 未归类资料 <span>{isolated.length}</span></summary><label className="research-search">搜索资料 <input value={referenceFilter} onChange={e=>setReferenceFilter(e.target.value)} placeholder="行业、代码或名称"/></label>{isolated.filter(r=>`${r.source_sector_label} ${r.source_etf_text} ${r.etf_code} ${r.etf_name}`.includes(referenceFilter)).map((r,i)=><p key={i}>{String(r.source_sector_label)}：{String(r.source_etf_text)} · {String(r.etf_name??r.etf_code??'身份未知')} · 第 {String(r.source_row)} 行</p>)}</details>
+  </section>}
+ </div>;
+ return <section className={`research-cockpit-panel research-master-detail${sectorName?' is-embedded':''}`}>
+ {!sectorName&&<aside className="research-queue"><header><div><small>SECTOR QUEUE</small><h2>行业队列</h2></div><span>{queue.length}</span></header><p className="research-queue-hint">按中期综合分排序</p><div className="research-queue-switch"><button className={focus?'is-active':''} aria-pressed={focus} onClick={()=>setFocus(true)}>机会聚焦</button><button className={!focus?'is-active':''} aria-pressed={!focus} onClick={()=>setFocus(false)}>全部行业</button></div><label className="research-search"><span className="sr-only">搜索行业</span><input placeholder="搜索行业" value={search} onChange={e=>setSearch(e.target.value)}/></label><div className="research-queue-list">{queries[0].isLoading&&<p>行业读取中…</p>}{queries[0].isError&&<p role="alert">行业读取失败</p>}{queries[0].data&&focus&&!focused.length&&<div className="research-empty"><p>当日暂无聚焦机会</p><button className="research-btn" onClick={()=>setFocus(false)}>查看全部行业</button></div>}{queries[0].data&&(focus?focused:opportunities).length>0&&!queue.length&&<p>没有匹配行业</p>}{queue.map(r=><button key={r.sector_name} className={`research-queue-row${selected===r.sector_name?' is-selected':''}`} aria-pressed={selected===r.sector_name} onClick={()=>setSelected(r.sector_name)}><strong>{r.sector_name}</strong><span className={`research-state${riskClass(r.candidate_status)}`}>{sectorStatus(r.candidate_status)}</span><span className="research-queue-score">{r.candidate_score==null?'—':r.candidate_score.toFixed(3)}</span></button>)}</div></aside>}
+ {detail}{market&&(market.entity==='sector'&&sectorDetail?<SectorDetailDrawer key={`${market.code}:${asOfDate}:${level}`} sector={sectorDetail} level={level as 1|2} asOfDate={asOfDate} isLatestDate={Array.isArray(dates.data?.dates)&&[...dates.data.dates].sort().at(-1)===asOfDate} onClose={()=>setMarket(null)}/>:<MarketDrawer key={`${market.entity}:${market.code}:${asOfDate}:${level}`} date={asOfDate} level={level} source="tushare" initialCode={market.code} initialEntity={market.entity} initialName={market.name} onClose={()=>setMarket(null)}/>)}</section>;
 }

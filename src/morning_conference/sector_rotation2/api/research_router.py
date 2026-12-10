@@ -209,3 +209,14 @@ def stock_candidates(
         "short_run_id": data["short_run_id"],
         "quality_reasons": [],
     }
+
+
+@router.get('/etf-references')
+def etf_references(request: Request, level: int = Query(2, ge=1, le=2), sector_name: str | None = None):
+    from ..etf_references import load_references
+
+    if 'snapshot_mode' in request.query_params:
+        raise HTTPException(status_code=422, detail='不支持持久化快照模式')
+    if sector_name is not None and (not sector_name.strip() or len(sector_name) > 128):
+        raise HTTPException(status_code=422, detail='行业名称不合法')
+    return load_references(level=level, sector_name=sector_name)
